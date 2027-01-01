@@ -349,10 +349,10 @@
   S.stayFee = () => Math.round((25 + 14 * S.state.lvl) * S.charmMul());
   // 귤 따 먹기: 감귤나무를 누를 때마다 한 알씩 따서 한 입. 다 익은 나무 하나에 D.grow.tangerine.n알, 10알째마다 진주 1개
   S.pluck = id => { const s = S.state, b = s.blds.find(x => x.id === id), one = 1 / D.grow.tangerine.n, g = b && (b.g === undefined ? 1 : b.g); if (!b || b.k !== 'tangerine' || g < one - 1e-6) return false; b.g = Math.max(0, g - one); delete b.ripeAt; add('gyul', 1); stat('gyul'); stat('gyul_eat'); gain(0, 1); const n = s.stats.gyul_eat, pearl = n % 10 === 0; if (pearl) s.pearls += 1; emit('pluck', { b, n, pearl }); return true; };
-  // 귤 따기 체험: 바구니 하나(10알)를 채우면 창고에 귤 3개, 황금귤은 진주 1개. 쉽게 돈이 불지 않도록 알마다 주지는 않습니다
+  // 귤 따기 체험: 바구니 하나(10알)를 채우면 귤 6개와 품삯(레벨이 오를수록 많아짐), 3바구니마다 진주 1개. 황금귤은 진주 2개. 알마다 주지는 않습니다
   S.BASKET = 10;
-  S.basket = () => { add('gyul', 3); stat('gyul', 3); gain(0, 5); };
-  S.goldGyul = () => { S.state.pearls += 1; };
+  S.basket = () => { const s = S.state, coins = 50 + 5 * s.lvl; add('gyul', 6); stat('gyul', 6); stat('basket'); const pearl = s.stats.basket % 3 === 0; if (pearl) s.pearls += 1; gain(coins, 12); return { coins, pearl }; };
+  S.goldGyul = () => { S.state.pearls += 2; };
   S.pickGrow = id => {
     const b = S.state.blds.find(x => x.id === id), g = b && D.grow[b.k]; if (!g || (b.g || 0) < 1) return false; b.g = 0;
     if (g.item) { add(g.item, g.n); stat(g.item); emit('picked', { b, k: g.item, n: g.n }); gain(0, 3); } else { const c = S.stayFee(); stat('stay'); emit('picked', { b, k: 'coin', n: c }); gain(c, 5); }
