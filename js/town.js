@@ -83,7 +83,7 @@
   const lostRoom = () => { room = null; roomNo = -1; if (reseats++ < 3) setTimeout(() => { if (pref.multi && !room) { deaf(); seat().then(() => { listen(); publish(); }); } }, 5000); }; // 방과 끊기면 몇 번까지 다시 들어갑니다
   const deaf = () => { offs.forEach(stop); offs = []; unwatch(); };
   const connect = async () => {
-    if (state === 'on' || state === 'wait') return; state = 'wait'; const C = root.claude; if (!C || !C.use) { state = 'none'; return; }
+    if (state === 'on' || state === 'wait') return; state = 'wait'; const C = root.claude || (D.server && root.NET ? root.NET.claude() : null); /* Claude 밖에서는 우리 서버(js/net.js)를 씁니다 */ if (!C || !C.use) { state = 'none'; return; }
     const slow = setTimeout(() => { if (state === 'wait') state = 'none'; }, 15000);
     try {
       const [d, r, u] = await Promise.all([C.use('db'), C.use('room'), C.use('user')]); clearTimeout(slow); me = u ? await u.id() : null; if (!d || !me) { state = 'none'; return; }
@@ -114,12 +114,12 @@
   const panel = () => {
     watch();
     const ids = [...villages.keys()].filter(id => id !== me).sort((a, b) => online(b) - online(a) || villages.get(b).lvl - villages.get(a).lvl);
-    const note = state === 'wait' ? '친구 마을에 연결하는 중이에요.' : state !== 'on' ? '지금은 연결할 수 없어요. Claude에 로그인한 뒤 게임 링크로 열면 친구와 만날 수 있어요. 내 마을은 그대로 키울 수 있어요.' : !seenDb ? '친구 마을을 불러오는 중이에요.' : !ids.length ? '아직 이웃이 없어요. 이 게임을 함께 쓸 수 있게 공유한 뒤, 친구가 "다같이 놀래요"를 누르면 여기에 나타나요.' : '';
+    const note = state === 'wait' ? '친구 마을에 연결하는 중이에요.' : state !== 'on' ? D.server && !root.claude ? '지금은 서버에 연결할 수 없어요. 잠시 뒤 다시 연결해 주세요. 내 마을은 그대로 키울 수 있어요.' : '지금은 연결할 수 없어요. Claude에 로그인한 뒤 게임 링크로 열면 친구와 만날 수 있어요. 내 마을은 그대로 키울 수 있어요.' : !seenDb ? '친구 마을을 불러오는 중이에요.' : !ids.length ? '아직 이웃이 없어요. 이 게임을 함께 쓸 수 있게 공유한 뒤, 친구가 "다같이 놀래요"를 누르면 여기에 나타나요.' : '';
     return ['이웃 마을', `<div class="row">${G.ic('diver_' + skinOf(mine()))}<div>${esc(pref.name)} 마을<p>${state === 'on' ? canWrite ? '마을 이름과 모습이 이 게임을 함께 쓰는 사람에게 보여요.' : '이 계정은 구경만 할 수 있어요. 내 마을을 보여주려면 편집 권한이 필요해요.' : '아직 나만 보고 있어요.'}</p></div>${G.btn('title', '', '바꾸기', 0, 'alt')}</div>${note ? `<p>${note}</p>${state === 'none' ? G.btn('reconnect', '', '다시 연결') : ''}` : ''}${ids.map(id => { const v = villages.get(id); return `<div class="row">${G.ic('harubang')}<div>${esc(v.name)} 마을${online(id) ? ' <span class="on-now">접속 중</span>' : ''}<p>레벨 ${v.lvl}, 바다 건강 ${Math.round(v.h * 100)}%</p></div><div class="bs">${giftBtn(id)}${G.btn('goVisit', esc(id), T.at === id ? '구경 중' : '놀러 가기', T.at === id)}</div></div>`; }).join('')}`];
   };
   const talkPanel = () => ['제주말로 인사하기', `<div class="grid">${SAY.map(([a, b], i) => `<div class="card"><span>${a}</span><p>${b}</p>${G.btn('say', i, '말하기')}</div>`).join('')}</div>`];
   const title = v => { document.body.classList.toggle('titled', v); $('title').hidden = !v; if (v) { $('tname').hidden = true; $('tpick').hidden = false; $('tpick').querySelector(pref.multi ? '[data-a=multi]' : '[data-a=solo]').focus({ preventScroll: true, focusVisible: false }); } };
-  const lone = D.alone; /* 일반 주소: 여러 사람을 이어 줄 곳이 없어서 다같이 놀기는 Claude 주소(D.home)로 안내합니다 */
+  const lone = D.nobody; /* 이어 줄 서버가 없는 일반 주소: 다같이 놀기는 Claude 주소(D.home)로 안내합니다 */
   T.acts = {
     title: () => { G.act.brushEnd(); goHome(); G.close(); title(true); },
     // 놀이 화면에서 바로 오가기: 혼자 ↔ 다같이. 마을 이름을 아직 안 지었으면 이름 짓는 화면으로 갑니다

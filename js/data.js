@@ -264,6 +264,8 @@
   D.tale = { always: false, chance: .1, every: 240, stay: 90, back: 20 }; // 별주부전 식구들(용왕, 토끼와 자라). 시험할 때는 always를 true로
   D.home = 'https://claude.ai/artifact/8PnHmb6GygLoJZVUGU8N9j'; /* 다같이 놀기와 소식판이 열리는 곳: 여러 사람을 이어 주는 저장소가 Claude 쪽에 있어서, 일반 주소(D.link)에서는 혼자 놀기만 됩니다 */
   D.alone = () => typeof location !== 'undefined' && location.hostname === D.link.split('/')[2]; /* 지금 일반 주소(D.link)에서 열려 있는가. 주소 이름으로 가립니다 */
+  D.server = 'https://sumbi-town.ba432.workers.dev'; /* 다같이 놀기 서버 주소 (server/ 참고). 비어 있으면 일반 주소에서는 혼자 놀기만 됩니다 */
+  D.nobody = () => D.alone() && !D.server; /* 지금 여러 사람을 이어 줄 곳이 없는가 */
   D.link = 'https://sumbimaeul.github.io/'; // 친구에게 보내는 게임 주소 (게임이 있는 곳으로 넘겨 주는 짧은 주소)
   D.festivals = [
     { k: 'seongsan', n: '성산일출축제', p: '성산일출봉', from: [12, 31], to: [1, 1], y: '2026~2027', x: -27.3, z: -19.3, a: -.08, m: 'fair_sun', s: 3, t: '전야제와 불꽃놀이로 해를 보내고 새해 첫 해를 맞아요. 떡국도 나눠 먹어요.' },
