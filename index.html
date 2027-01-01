@@ -2,34 +2,71 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>숨비마을</title>
-<meta name="description" content="제주 하도리 바당에서 해녀와 함께 마을을 키우는 게임, 숨비마을">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="icon" type="image/jpeg" href="thumb.jpg">
+<meta name="description" content="제주 하도리 해녀 마을을 키우는 게임. 기름에 덮인 제주 바다를 함께 돌봐요.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="숨비마을">
-<meta property="og:description" content="제주 하도리 바당에서 해녀와 함께 마을을 키우는 게임">
-<meta property="og:image" content="https://sumbimaeul.github.io/thumb.jpg">
+<meta property="og:description" content="제주 하도리 해녀 마을을 키우는 게임. 기름에 덮인 제주 바다를 함께 돌봐요.">
 <meta property="og:url" content="https://sumbimaeul.github.io/">
+<meta property="og:image" content="https://sumbimaeul.github.io/thumb.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<!-- 이 페이지는 게임이 있는 곳으로 넘겨 주기만 합니다. 게임 주소가 바뀌면 아래 GAME 한 곳만 고치면 됩니다 -->
-<noscript><meta http-equiv="refresh" content="0; url=https://claude.ai/artifact/8PnHmb6GygLoJZVUGU8N9j"></noscript>
-<style>
-html,body{height:100%;margin:0}
-body{display:grid;place-content:center;gap:14px;text-align:center;background:#0e7f9d;color:#fff;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:24px}
-h1{font-size:44px;margin:0}
-p{margin:0;font-size:17px}
-a{display:inline-block;margin:6px auto 0;padding:14px 26px;border-radius:16px;background:#ffd02f;color:#173b46;font-weight:700;font-size:18px;text-decoration:none}
-a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-</style>
+<meta name="claude:search" content="제주도 하도리 해녀 마을을 키우는 3D 경영 게임. 한라산, 성산일출봉, 우도가 보인다. 해녀가 바다에서 해산물을 수확해 팔고, 요리와 공방, 마을 꾸미기로 끝없이 확장한다. 껍데기를 인공어초로 돌려보내 바다가 살아나는 선순환 구조. 타운십 같은 농장·마을 시뮬레이션, haenyeo tycoon, cozy farming game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<h1>숨비마을</h1>
-<p>게임으로 가는 중이에요</p>
-<a id="go" href="https://claude.ai/artifact/8PnHmb6GygLoJZVUGU8N9j">게임 열기</a>
-<script>
-var GAME = 'https://claude.ai/artifact/8PnHmb6GygLoJZVUGU8N9j';
-document.getElementById('go').href = GAME;
-location.replace(GAME);
-</script>
+<canvas id="cv" aria-label="해녀 마을과 바다"></canvas>
+<div id="labels"></div>
+<div id="bolt" aria-hidden="true"></div>
+<div id="fx" aria-hidden="true"></div>
+<header id="top">
+  <div class="res"><div class="chip lv" id="lv"><b></b><i><s></s></i></div><div class="chip" id="coins"></div><div class="chip" id="pearls"></div><button class="chip" id="stock" data-a="open" data-v="market" aria-label="창고와 시장 열기"></button><button class="chip sq" data-a="open" data-v="menu" aria-label="설정">⋯</button></div>
+  <div class="env"><button id="season" data-a="open" data-v="season"></button><button id="health" data-a="open" data-v="sea"><span id="hname"></span><i><s></s><u></u></i><b id="hpct"></b></button></div>
+</header>
+<button id="quest" data-a="quest"></button>
+<button id="brk" data-a="brk"></button>
+<button id="dive" data-a="harvestAll"></button>
+<button id="turn" data-a="turn" aria-label="섬 돌려 보기"></button>
+<button id="eye" data-a="view" aria-label="구경하기: 버튼을 숨기고 넓게 돌려 보기"></button>
+<div id="viewbar" hidden></div>
+<p id="shotcap" aria-live="off"></p><button id="shotx" data-a="photo" aria-label="사진 찍기 끝내고 단추 다시 보기">닫기</button>
+<button id="wonder" data-a="wonder" hidden></button>
+<div id="mode"><button id="mswap" data-a="swap"></button></div>
+<button id="aid" data-a="open" data-v="relief" aria-label="제주 바다 돕기: 후원과 자원봉사 받는 곳"></button>
+<button id="back" data-a="village" hidden>마을로</button>
+<button id="pals" data-a="open" data-v="pals" hidden></button>
+<nav id="dock"></nav>
+<div id="placebar" hidden></div>
+<div id="shade" data-a="close" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle" hidden><header><h2 id="stitle"></h2><button data-a="close" class="x" aria-label="닫기">✕</button></header><div id="sbody"></div></section>
+<div id="guide" hidden><div id="gring"></div><div id="gbox" role="status"></div></div>
+<div id="toast" role="status"></div>
+<aside id="plea" aria-label="제주 바다 돕기" hidden></aside>
+<div id="tray" hidden></div>
+<div id="visit" hidden></div>
+<!-- 제목 글씨는 Bagel Fat One(© 2022 The Bagel Fat Project Authors, SIL Open Font License 1.1 https://scripts.sil.org/OFL) 글꼴의 윤곽을 그림으로 넣은 것입니다 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="24 -815 3431 882"><path d="M217 -475Q177 -462 140 -474Q102 -486 86 -532Q69 -583 93 -614Q117 -644 159 -664Q203 -686 236 -702Q268 -718 296 -733Q324 -748 353 -764Q383 -781 414 -796Q445 -812 476 -815Q507 -818 535 -797Q563 -776 574 -750Q584 -724 580 -700Q575 -676 558 -662Q546 -652 536 -644Q527 -635 527 -635L545 -607Q571 -634 610 -648Q650 -661 689 -656Q728 -650 754 -618Q775 -594 775 -564Q775 -534 761 -510Q747 -485 724 -476Q684 -460 642 -474Q601 -488 577 -516Q543 -557 514 -574Q486 -590 448 -590Q417 -590 388 -576Q359 -562 331 -542Q303 -522 275 -503Q247 -484 217 -475ZM24 -364Q24 -403 48 -424Q72 -446 107 -446H767Q800 -446 822 -424Q843 -402 843 -364Q843 -327 822 -304Q800 -280 767 -280H511Q496 -280 486 -271Q477 -262 475 -248H616Q668 -248 698 -240Q728 -231 741 -207Q754 -183 754 -136V-53Q754 -4 740 22Q727 47 696 56Q666 66 614 66H266Q196 66 156 44Q115 21 115 -34Q115 -69 128 -88Q140 -107 156 -114Q172 -122 182 -122Q159 -122 140 -138Q122 -154 122 -185Q122 -218 144 -233Q166 -248 205 -248H366V-280H104Q71 -280 48 -302Q24 -324 24 -364ZM248 -107Q248 -99 253 -97Q258 -95 277 -95H559Q576 -95 581 -98Q586 -100 586 -108Q586 -116 581 -118Q576 -120 559 -120H277Q258 -120 253 -118Q248 -116 248 -107ZM1454 -700Q1454 -741 1481 -769Q1508 -797 1554 -797Q1599 -797 1624 -768Q1650 -740 1650 -698V-24Q1650 14 1624 40Q1597 66 1554 66Q1511 66 1482 40Q1454 14 1454 -24ZM1103 -87Q1012 -87 958 -138Q904 -188 904 -278Q904 -319 914 -350Q923 -382 933 -407Q943 -432 943 -453L942 -660Q942 -698 968 -720Q994 -743 1034 -743Q1075 -743 1098 -720Q1121 -698 1121 -660V-563H1172Q1197 -563 1197 -593V-660Q1197 -698 1221 -720Q1245 -743 1288 -743Q1330 -743 1354 -720Q1379 -698 1379 -660V-251Q1379 -170 1346 -128Q1314 -87 1233 -87ZM1022 -368Q1027 -338 1038 -330Q1050 -321 1084 -321H1174Q1198 -321 1206 -330Q1213 -338 1213 -362V-402Q1213 -426 1206 -434Q1198 -443 1174 -443H1048Q1008 -443 1016 -403ZM2243 -700Q2243 -741 2270 -769Q2297 -797 2343 -797Q2388 -797 2414 -768Q2440 -740 2440 -698V-456L2456 -451Q2464 -484 2484 -504Q2504 -523 2535 -523Q2570 -523 2593 -496Q2616 -470 2616 -426Q2616 -380 2591 -354Q2566 -329 2535 -329Q2509 -329 2492 -343Q2474 -357 2464 -376Q2457 -388 2448 -384Q2440 -381 2440 -367V-24Q2440 14 2413 40Q2386 66 2343 66Q2300 66 2272 40Q2243 14 2243 -24ZM1972 -93Q1918 -93 1869 -112Q1820 -132 1788 -174Q1755 -217 1751 -284Q1748 -338 1762 -382Q1775 -426 1796 -458Q1818 -491 1840 -509L1829 -530Q1804 -530 1782 -555Q1761 -580 1761 -627Q1761 -674 1785 -700Q1809 -725 1850 -725H2057Q2125 -725 2160 -688Q2194 -650 2194 -579V-250Q2194 -174 2162 -134Q2129 -93 2053 -93ZM1886 -374Q1891 -340 1904 -330Q1916 -321 1944 -321H1974Q1997 -321 2006 -330Q2014 -339 2014 -359V-488Q2014 -510 2006 -520Q1997 -530 1974 -530H1905Q1862 -530 1869 -488ZM2719 -564Q2710 -601 2726 -624Q2741 -648 2769 -660Q2797 -671 2826 -671V-672Q2799 -678 2786 -693Q2772 -708 2774 -734Q2776 -749 2785 -761Q2794 -773 2820 -781Q2846 -789 2896 -793Q2946 -797 3029 -797Q3198 -797 3281 -758Q3364 -718 3364 -632Q3364 -570 3329 -538Q3294 -505 3220 -493Q3147 -481 3031 -481Q2951 -481 2884 -485Q2816 -489 2772 -506Q2729 -524 2719 -564ZM2890 -648Q2890 -642 2898 -638Q2907 -633 2937 -631Q2967 -629 3032 -629Q3092 -629 3120 -631Q3149 -633 3158 -638Q3166 -642 3166 -648Q3166 -655 3158 -659Q3149 -663 3120 -664Q3092 -666 3032 -666Q2967 -666 2937 -664Q2907 -663 2898 -659Q2890 -655 2890 -648ZM2716 -293Q2683 -293 2660 -314Q2636 -336 2636 -376Q2636 -415 2660 -436Q2684 -458 2718 -458H3378Q3411 -458 3433 -436Q3455 -414 3455 -376Q3455 -339 3433 -316Q3411 -293 3378 -293ZM2709 -41Q2710 -95 2736 -114Q2761 -134 2828 -134H3189Q3200 -134 3204 -136Q3207 -139 3207 -146Q3207 -153 3204 -154Q3200 -156 3189 -156H2795Q2770 -156 2752 -170Q2735 -183 2735 -212Q2735 -239 2752 -252Q2769 -266 2795 -266H3267Q3314 -266 3330 -247Q3346 -228 3346 -185Q3346 -142 3328 -124Q3310 -107 3263 -107H2835Q2822 -107 2818 -105Q2813 -103 2813 -96Q2813 -89 2818 -86Q2822 -84 2835 -84H3284Q3334 -84 3358 -69Q3382 -54 3382 -9Q3382 34 3358 50Q3334 67 3284 67H2849Q2801 67 2770 58Q2739 50 2724 27Q2709 4 2709 -41Z"/></symbol></svg>
+<section id="title" aria-label="시작 화면" hidden>
+  <h1 aria-label="숨비마을"><svg class="logo" viewBox="0 0 3431 882" aria-hidden="true"><use href="#logo"/></svg></h1><p>제주 하도리 바당에서 물질허멍 살아 봅서</p>
+  <div id="tpick"><button class="btn big" data-a="solo">혼자 놀래요<small>내 마을을 차근차근</small></button><button class="btn big" data-a="multi">다같이 놀래요<small>모두의 힘으로 키우는 마을</small></button></div>
+  <div id="taid"></div>
+  <div id="tlinks"><button id="tshare" data-a="share">친구에게 게임 링크 복사</button><button id="tmove" data-a="moveGo" hidden>전에 하던 기록 가져오기</button></div><input id="tlink" aria-label="게임 링크" readonly hidden>
+  <div id="tname" hidden><label for="tinput">마을 이름을 지어 주세요</label><input id="tinput" maxlength="10" autocomplete="off" enterkeyhint="go" placeholder="예: 순자네"><p id="terr" role="alert"></p><p class="tn">이름과 마을 모습이 이 게임을 함께 쓰는 사람에게 보여요.</p><div class="bs"><button class="btn" data-a="multiGo">시작하기</button><button class="btn alt" data-a="back">뒤로</button></div></div>
+</section>
+<div id="boot"><h1 aria-label="숨비마을"><svg class="logo" viewBox="0 0 3431 882" aria-hidden="true"><use href="#logo"/></svg></h1><p>제주 구좌읍 하도리, 혼저 옵서예</p></div>
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/models.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/isle.js"></script>
+<script src="js/world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/town.js"></script>
+<script src="js/board.js"></script>
+<script src="js/ui.js"></script>
 </body>
 </html>

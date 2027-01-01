@@ -1,5 +1,5 @@
 # 숨비마을
 
-숨비마을 게임으로 넘겨 주는 주소(https://sumbimaeul.github.io/)입니다. `index.html`이 게임이 있는 곳으로 바로 보냅니다.
+제주 하도리 해녀 마을을 키우는 게임입니다: https://sumbimaeul.github.io/
 
-게임 주소가 바뀌면 `index.html`과 `404.html`의 주소를 고치면 됩니다.
+이 저장소에는 게임이 돌아가는 파일만 있습니다.
