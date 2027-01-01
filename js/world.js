@@ -295,7 +295,7 @@ float f=smoothstep(95.,190.,distance(cameraPosition,w));col=mix(col,mix(col*vec3
     W.boats.forEach((b, i) => { if (i < 2) { b.position.y = Math.sin(t * 1.4 + i * 2) * .08; b.rotation.z = Math.sin(t * 1.1 + i) * .03; } });
     for (const m of blds.values()) { const u = m.userData; if (u.pop < 1) { u.pop = Math.min(1, u.pop + dt * 2.5); const e = 1 + 2.7 * Math.pow(u.pop - 1, 3) + 1.7 * Math.pow(u.pop - 1, 2); m.scale.setScalar(Math.max(.01, e)); } }
     for (const m of parts) if (m.visible) { const u = m.userData; u.life -= dt; if (u.life <= 0) m.visible = false; else { m.position.addScaledVector(u.v, dt); u.v.y -= dt * (m.position.y > 0 ? 4 : -.6); m.scale.setScalar(u.life / u.max * 1.2); } }
-    ren.shadowMap.needsUpdate = (shadowTick = !shadowTick); ren.render(scene, cam); W.calls = ren.info.render.calls; W.tris = ren.info.render.triangles;
+    stepRoam(dt, t); ren.shadowMap.needsUpdate = (shadowTick = !shadowTick); ren.render(scene, cam); W.calls = ren.info.render.calls; W.tris = ren.info.render.triangles;
   };
 
   // --- 카메라와 선택 ---
@@ -313,7 +313,7 @@ float f=smoothstep(95.,190.,distance(cameraPosition,w));col=mix(col,mix(col*vec3
   W.orbit = (a, b) => { yawGoal += a; YAW += a; tilt = Math.max(-.6, Math.min(.65, tilt + b)); };
   W.free = on => { watch = null; free = on; chase = -1; tilt = 0; goal.y = 0; tour = 0; if (on) distGoal = Math.max(distGoal, innerWidth < innerHeight ? 100 : 80); else { distGoal = Math.max(20, Math.min(distGoal, innerWidth < innerHeight ? 64 : 50)); W.goto(goal.x, goal.z); } };
   // 움직이는 곳을 가까이서 따라가며 보여 줍니다: fn이 [x, z]를 주는 동안 sec초까지. back이면 끝난 뒤 보던 자리로 돌아갑니다. 화면을 끌면 바로 멈춥니다
-  W.watchEnd = () => { if (watch) watch.t = 0; };
+  W.watchEnd = () => { if (watch) watch.t = 0; }; W.watching = () => !!watch;
   W.watch = (fn, dist, sec, back) => { const b = back ? [goal.x, goal.z, distGoal] : null; tour = 0; chase = -1; goal.y = 0; watch = { fn, t: sec, back: b }; if (dist) distGoal = dist; };
   W.follow = i => { watch = null; chase = i; tilt = 0; distGoal = innerWidth < innerHeight ? 11 : 9; };
   W.turn = a => { yawGoal += a; tour = 0; }; W.away = () => Math.abs(((yawGoal - YAW0 + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI) > .3 || goal.z < -27 || Math.abs(goal.x) > 26;
@@ -341,6 +341,19 @@ float f=smoothstep(95.,190.,distance(cameraPosition,w));col=mix(col,mix(col*vec3
       p.y = g0 + (up ? .83 + (calm || !go ? 0 : Math.abs(Math.sin(t * 9)) * .07) : calm ? 0 : sea ? Math.sin(t * 2) * .05 : go ? Math.abs(Math.sin(t * 11)) * .16 : q.say ? Math.abs(Math.sin(t * 7)) * .4 : 0); a.b.rotation.order = 'YXZ'; a.b.rotation.y = a.yaw; a.b.rotation.x += ((sea && go ? 1.25 : 0) - a.b.rotation.x) * Math.min(1, dt * 7); if (a.h) { a.h.position.set(p.x, p.y - .83, p.z); a.h.rotation.y = a.yaw; a.h.material = go ? M.trot : M.mat; }
     }
   };
+  // --- 직접 움직이기: 말을 탔을 때와 해녀 산책 ---
+  // ui가 화면 기준 방향(오른쪽 +, 위 +)을 W.steer로 알려 주면, 지금 보는 방향에 맞춰 섬 위의 방향(W.drv)으로 바꿉니다. 손을 떼면 null
+  W.drv = null; W.steer = (px, py) => { const l = Math.hypot(px, py); if (l < .2) { W.drv = null; return; } const k = Math.min(1, l) / l, c = Math.cos(YAW), s = Math.sin(YAW); W.drv = [(px * c - py * s) * k, (-px * s - py * c) * k]; };
+  // 뭍 위에 머물게 합니다: 산과 큰 구경거리는 비켜 가고, 모래밭 가장자리에서 m만큼 안쪽까지만
+  const SOLID = [...HILLS.map(([x, z, r]) => [x, z, r - 1]), ...N.keep.map(([x, z, r]) => [x, z, r * .6])];
+  W.ashore = (x, z, m) => { for (const [a, b, r] of SOLID) { const l = Math.hypot(x - a, z - b); if (l < r) { const k = r / (l || 1e-6); x = a + (x - a) * k; z = b + (z - b) * k; } } const [d, nx, nz] = W.beach(x, z); if (d > -m) { const f = (d < 0 ? 1 : -1) * m / (Math.abs(d) || 1e-6); x = nx + (x - nx) * f; z = nz + (z - nz) * f; } return [x, z]; };
+  W.landY = (x, z) => { const d = D.poly.near(D.coast, x, z)[0]; return d <= 0 ? LAND_Y : Math.max(.12, LAND_Y - d * .7); }; // 풀밭은 LAND_Y, 바닷가로 내려가면 모래밭 높이
+  // 산책: 고른 해녀가 섬을 걸어 다닙니다. 그동안 그 해녀의 원래 모습은 감춥니다(물질과 벌이는 그대로입니다)
+  let roam = null; const showActor = (i, on) => { const a = actors[i]; if (!a) return; a.g.visible = on; a.f.visible = on && !(a.out || a.help); if (a.prop) a.prop.visible = on; };
+  W.roam = (i, skin, x, z) => { W.roamEnd(); const b = M.make('diver_' + skin); b.scale.setScalar(1.15); [x, z] = W.ashore(x, z, .8); b.position.set(x, W.landY(x, z), z); scene.add(b); roam = { b, i, yaw: YAW + Math.PI, go: 0 }; b.rotation.y = roam.yaw; };
+  W.roamEnd = () => { if (!roam) return; scene.remove(roam.b); showActor(roam.i, true); roam = null; };
+  W.roamAt = () => roam ? [roam.b.position.x, roam.b.position.z] : null;
+  const stepRoam = (dt, t) => { if (!roam) return; showActor(roam.i, false); const p = roam.b.position, v = W.drv; if (v) { const q = W.ashore(p.x + v[0] * 4.4 * dt, p.z + v[1] * 4.4 * dt, .8); p.x = q[0]; p.z = q[1]; roam.yaw = lerpA(roam.yaw, Math.atan2(v[0], v[1]), Math.min(1, dt * 10)); } roam.go += ((v ? 1 : 0) - roam.go) * Math.min(1, dt * 8); p.y = W.landY(p.x, p.z) + (calm ? 0 : Math.abs(Math.sin(t * 11)) * .16 * roam.go); roam.b.rotation.y = roam.yaw; };
   W.posTop = m => V(m.position.x, m.position.y + 2.2, m.position.z);
   W.bldTop = b => { const p = W.cellPos(b.k, b.c, b.r); p.y += 3; return p; };
   W.info = () => ({ calls: ren.info.render.calls, tris: ren.info.render.triangles, fine, mini, ratio: ren.getPixelRatio() });

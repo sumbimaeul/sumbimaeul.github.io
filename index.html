@@ -10,8 +10,18 @@
 <meta property="og:title" content="숨비마을">
 <meta property="og:description" content="제주 하도리 해녀 마을을 키우는 게임. 기름에 덮인 제주 바다를 함께 돌봐요.">
 <meta property="og:url" content="https://sumbimaeul.github.io/">
-<meta property="og:image" content="https://sumbimaeul.github.io/thumb.jpg">
+<meta property="og:site_name" content="숨비마을">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://sumbimaeul.github.io/thumb.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="숨비마을: 제주 하도리 해녀 마을 키우기. 기름에 덮인 제주 바다, 함께 돌봐요.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="숨비마을">
+<meta name="twitter:description" content="제주 하도리 해녀 마을을 키우는 게임. 기름에 덮인 제주 바다를 함께 돌봐요.">
+<meta name="twitter:image" content="https://sumbimaeul.github.io/thumb.jpg?v=2">
+<meta name="twitter:image:alt" content="숨비마을: 제주 하도리 해녀 마을 키우기. 기름에 덮인 제주 바다, 함께 돌봐요.">
 <meta name="claude:search" content="제주도 하도리 해녀 마을을 키우는 3D 경영 게임. 한라산, 성산일출봉, 우도가 보인다. 해녀가 바다에서 해산물을 수확해 팔고, 요리와 공방, 마을 꾸미기로 끝없이 확장한다. 껍데기를 인공어초로 돌려보내 바다가 살아나는 선순환 구조. 타운십 같은 농장·마을 시뮬레이션, haenyeo tycoon, cozy farming game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -32,6 +42,7 @@
 <button id="turn" data-a="turn" aria-label="섬 돌려 보기"></button>
 <button id="eye" data-a="view" aria-label="구경하기: 버튼을 숨기고 넓게 돌려 보기"></button>
 <div id="viewbar" hidden></div>
+<div id="pad" hidden><button id="padoff" class="btn alt" data-a="rideOff" hidden>내리기</button><div id="stick" aria-label="움직이기 손잡이: 밀어서 걷거나 말을 몰아요. 글쇠로는 방향키"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l8 11H42zM50 93l8-11H42zM7 50l11-8v16zM93 50l-11-8v16z"/></svg><i></i></div></div>
 <p id="shotcap" aria-live="off"></p><button id="shotx" data-a="photo" aria-label="사진 찍기 끝내고 단추 다시 보기">닫기</button>
 <button id="wonder" data-a="wonder" hidden></button>
 <div id="mode"><button id="mswap" data-a="swap"></button></div>

@@ -1,7 +1,7 @@
 :root{color-scheme:light;--ink:#12333f;--sub:#4d6b75;--navy:#0b3f50;--foam:#f2fbfa;--line:#cfe5e4;--or:#ff7a1f;--or2:#d95a08;--ye:#ffd02e;--ye2:#d99e00;--tl:#0f8f9f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{word-break:keep-all;overflow-wrap:break-word;height:100%;margin:0;overflow:hidden;background:#0e7f9d;color:var(--ink);font:16px/1.4 Jua,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+html,body{word-break:keep-all;overflow-wrap:break-word;height:100%;margin:0;overflow:hidden;background:#0e7f9d;color:var(--ink);font:16px/1.4 Jua,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ye);outline-offset:2px}
 h1,h2,h3,p{margin:0;font-weight:400}
@@ -243,3 +243,15 @@ body.oily #fx::after{content:'';position:absolute;inset:0;pointer-events:none;bo
 @media(orientation:landscape) and (max-height:520px){#gbox,#gbox.top{width:min(330px,44%);bottom:auto;top:56px;left:auto;right:10px;transform:none;font-size:15px;line-height:1.35;padding:10px 14px 12px 6px;align-items:flex-start}#gbox.left{right:auto;left:10px}#gbox>img{width:52px;height:52px}#gbox .bs{margin-top:6px}.guiding #toast{top:auto;bottom:66px}}
 /* 처음 보는 사람도 알 수 있게: 바다 막대 위에 '바다 건강', 바구니 숫자 앞에 '창고' */
 #hname{display:flex;flex-direction:column;line-height:1.1;text-align:left}#hname small{font-size:12px;color:var(--sub)}#stock small{font-size:13px;opacity:.85;margin-right:3px}
+/* 직접 움직이기 손잡이: 조랑말을 탔을 때와 해녀 산책 때만 보입니다. 영차! 단추 위쪽 자리. 말을 탔을 때는 옆에 '내리기' 단추 */
+#pad{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(214px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;pointer-events:none}
+#pad[hidden],#padoff[hidden]{display:none}
+#pad>*{pointer-events:auto}
+#padoff{box-shadow:0 4px 0 #0b3f5044}
+#stick{position:relative;flex:none;width:116px;height:116px;border-radius:50%;background:#ffffff4d;border:3px solid #ffffffc0;box-shadow:0 4px 0 #0b3f5033;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+#stick svg{position:absolute;inset:0;width:100%;height:100%;fill:#ffffffd9;pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #0b3f5055;pointer-events:none}
+.viewing #pad{bottom:calc(150px + env(safe-area-inset-bottom))}
+.photo #pad,.sheeted #pad{visibility:hidden}
+@media(max-width:700px){#pad{bottom:calc(160px + env(safe-area-inset-bottom))}}
+@media(max-height:480px){#pad{bottom:calc(114px + env(safe-area-inset-bottom))}.viewing #pad{bottom:calc(92px + env(safe-area-inset-bottom))}#stick{width:96px;height:96px}#stick i{width:44px;height:44px;margin:-22px 0 0 -22px}}
