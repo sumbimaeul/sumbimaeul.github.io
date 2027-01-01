@@ -20,10 +20,10 @@
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
     const m = new T.Mesh(g, new T.MeshStandardMaterial({ color, roughness: .95, side: T.DoubleSide })); m.receiveShadow = true; scene.add(m); return m;
   };
-  N.keep = [[-22.4, -24, 3.6], [21.5, -33.5, 4.4], [20.5, -51.5, 5.5], [-12.5, -59.5, 5], [-23.6, -46, 3.8], [-21.4, -30, 4.6], [20.6, -21.5, 4.6], [-19.2, -10.8, 2.6]]; // 명소 자리
+  N.keep = [[14, -48, 3.6], [87.5, -52, 4.4], [82, -60.5, 5.5], [30, -57.6, 5.8], [28.5, -19, 3.8], [52, -14.5, 4.6], [20.6, -21.5, 4.6], [-19.2, -10.8, 2.6], [44, -11.5, 3.6], [-27.3, -19.3, 3.2], ...D.isle.mills.map(([x, z]) => [x, z, 2])]; // 명소와 축제 자리
   N.clear = (x, z, r) => { if (N.keep.some(([a, b, c]) => Math.hypot(a - x, b - z) < c)) return false; for (const c of [road, olle]) for (let i = 0; i < c.pts.length; i++) if (Math.hypot(c.pts[i].x - x, c.pts[i].z - z) < r) return false; return true; };
   N.paths = coast => {
-    const c = new T.CatmullRomCurve3(coast.filter((_, i) => i > 40 || (i % 2 === 0 && i > 1 && i < 39)).map(([x, z]) => z === -2 ? [x * .955, -3] : [x, z]).map(([x, z]) => V(x * .92, 0, (z + 18) * .92 - 18)), true); c.arcLengthDivisions = 600; c.pts = c.getSpacedPoints(220); road = c;
+    const c = new T.CatmullRomCurve3(D.poly.spaced(D.poly.grow(coast, -1.57), 2.6).map(([x, z]) => V(x, 0, z)), true); c.arcLengthDivisions = 1200; c.pts = c.getSpacedPoints(Math.round(c.getLength() / .87)); c.len = c.getLength(); road = c; // 풀밭 가장자리에서 1.57 안쪽으로 섬을 한 바퀴 도는 해안도로
     olle = new T.CatmullRomCurve3([[-15.5, -2.9], [-16, -8], [-17.2, -14], [-15.9, -21], [-11, -26.6], [-3, -28.4], [5, -27.6], [12, -26.4], [15.8, -21], [17.4, -15], [15.6, -11.5], [14.7, -7], [14.8, -2.6]].map(([x, z]) => V(x, 0, z))); olle.pts = olle.getSpacedPoints(90); N.road = road; N.olle = olle;
   };
   const put = (k, x, z, r, s, y) => { const m = M.make(k); m.position.set(x, y === undefined ? Y : y, z); m.rotation.y = r || 0; m.scale.setScalar(s || 1); scene.add(m); return m; };
@@ -36,7 +36,7 @@
     for (let i = 0; i < 9; i++) { const a = along(olle, .03 + i * .116, i % 2 ? .95 : -.95); put(i % 3 ? 'ribbon' : 'ganse', a.x, a.z, a.r + (i % 3 ? 0 : Math.PI / 2), i % 3 ? 1 : .95); }
     for (let i = 0; i < 9; i++) { const p = road.pts, x = -20 + i * 5; if (Math.abs(x + 9.5) < 1.6) continue; const a = p.filter(v => v.z > -4).reduce((b, v) => Math.abs(v.x - x) < Math.abs(b.x - x) ? v : b); put('lamp', a.x, a.z - 1.35, 0, 1); lampAt.push([a.x, a.z - .6, 2.6, '#ffd27a']); }
     put('bus_stop', 9.3, road.pts.filter(v => v.z > -4).reduce((b, v) => Math.abs(v.x - 9.3) < Math.abs(b.x - 9.3) ? v : b).z - 1.75, 0, .8);
-    [['car_w', 0], ['bus', .17], ['car_r', .36], ['truck', .55], ['car_w', .76], ['scooter', .9]].forEach(([k, u], i) => { const m = put(k, 0, 0, 0, .78); cars.push({ m, u, d: i % 2 ? -1 : 1, v: [.0125, .0095, .014, .0105, .013, .01][i] }); });
+    [['car_w', 0], ['bus', .17], ['car_r', .36], ['truck', .55], ['car_w', .76], ['scooter', .9], ['car_r', .27], ['scooter', .46], ['car_w', .65], ['truck', .84]].forEach(([k, u], i) => { const m = put(k, 0, 0, 0, .78); cars.push({ m, u, d: i % 2 ? -1 : 1, v: [.0125, .0095, .014, .0105, .013, .01, .012, .0135, .011, .0098][i] * 190 / road.len }); }); /* 길이 두 배로 길어져서 차도 넷 늘리고, 한 바퀴에 걸리는 시간도 그만큼 늘렸습니다(달리는 빠르기는 그대로) */
     // 말: 양쪽 들판을 거닐며 풀을 뜯습니다
     [['horse', -18.6, -12], ['horse_w', -19.6, -18], ['horse_d', -18.9, -23], ['horse', 19.2, -13], ['horse_d', 19.6, -14.6], ['horse', -18.2, -12.8]].forEach(([k, x, z], i) => { const m = put(k, x, z, i * 1.3, i === 5 ? .62 : 1.05); m.userData.pick = { t: 'horse' }; herd.push({ i, m, hx: x, hz: z, tx: x, tz: z, w: i * 1.7, eat: 0, baby: i === 5 }); });
     D.ponyMore.forEach(([k, x, z], n) => { const i = 6 + n, m = M.make(k); m.position.set(x, Y, z); m.rotation.y = i * 1.3; m.scale.setScalar(1.05); m.userData.pick = { t: 'horse' }; herd.push({ i, m, hx: x, hz: z, tx: x, tz: z, w: i * 1.7, eat: 0, baby: false, more: true, on: false }); }); /* 다같이 놀래요에서만 나오는 말 */
@@ -46,7 +46,7 @@
     // 바다를 보며 요가
     [[-20.1, -6.9], [-18.5, -6.9], [-20.9, -8.5], [-19.3, -8.5], [-17.7, -8.5]].forEach(([x, z], i) => { put('mat_' + i % 3, x, z, 0, 1, Y + .03); yogis.push(put('yoga_0', x, z, 0, .92, Y + .06)); }); yogis.push(put('yoga_0', -19.4, -4.9, Math.PI, .98, Y + .06)); put('mat_0', -19.4, -4.9, 0, 1, Y + .03);
     // 한치잡이 배
-    [[39, 41, .5], [-33.5, 12.5, -.6], [45, 31, 2.2], [-37, 38, 1], [-24, -89, 2.6], [31, -90, -2.2], [70, -30, 1.2], [-71, -24, -1.8]].forEach(([x, z, r]) => { /* 뒤의 넷은 섬 뒤쪽과 옆 바다 */ const m = put('squid_boat', x, z, r, 1.25, 0), b = new T.Mesh(M.geo('squid_bulb'), new T.MeshBasicMaterial({ vertexColors: true })); m.add(b); squid.push({ m, b }); });
+    [[39, 41, .5], [-33.5, 12.5, -.6], [47, 38, 2.2], [-37, 38, 1], [-24, -92, 2.6], [31, -92, -2.2], [124, -52, 1.2], [-73, -22, -1.8], [96, 4, .7]].forEach(([x, z, r]) => { /* 뒤의 다섯은 섬 뒤쪽과 양 끝, 서쪽 앞바다 */ const m = put('squid_boat', x, z, r, 1.25, 0), b = new T.Mesh(M.geo('squid_bulb'), new T.MeshBasicMaterial({ vertexColors: true })); m.add(b); squid.push({ m, b }); });
     // 섬 뒤쪽 바다를 천천히 오가는 고깃배
     for (let i = 0; i < 2; i++) { const m = put('boat', 0, -115, 0, 1.5, 0); m.castShadow = false; sail.push(m); }
     // 계절 꽃밭
@@ -62,11 +62,11 @@
   let woods = [], bugs, roe = [], bugAt = [];
   const inRoad = (x, z) => { let c = false; const P = road.pts; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].z > z) !== (P[j].z > z) && x < (P[j].x - P[i].x) * (z - P[i].z) / (P[j].z - P[i].z) + P[i].x) c = !c; return c; };
   N.grow = () => {
-    let sd = 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, at = [], peak = [[3, -50, 11], [-17.5, -40, 5.5], [19.5, -43, 5], [-19, -52, 4.5]];
+    let sd = 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, at = [], peak = [[D.isle.halla[0], D.isle.halla[1], 18.5 * D.isle.halla[2]], ...D.isle.oreum.map(([x, z, s]) => [x, z, 5 * s + .8])], BIG = 125, ALL = 210; /* 섬이 넓어진 만큼 나무도 늘립니다 */
     const free = (x, z, r) => inRoad(x, z) && N.clear(x, z, r + .9) && !(Math.abs(x) < 15.4 && z > -40.6) && peak.every(([a, b, c]) => Math.hypot(a - x, b - z) > c) && herd.every(h => Math.hypot(h.hx - x, h.hz - z) > 2.4) && !(z > -9.6 && x < -16) && Math.hypot(x - 18.2, z + 6.2) > 5.5 && at.every(p => Math.hypot(p[0] - x, p[1] - z) > r);
-    for (let i = 0; i < 2600 && at.length < 120; i++) { const x = -28 + R() * 56, z = -68 + R() * 64, r = at.length < 70 ? 1.7 : 1.15; if (free(x, z, r)) at.push([x, z, R()]); }
+    for (let i = 0; i < 7000 && at.length < ALL; i++) { const x = -34 + R() * 146, z = -77 + R() * 79, r = at.length < BIG ? 1.7 : 1.15; if (free(x, z, r)) at.push([x, z, R()]); }
     const mk = (k, L, s) => { const m = new T.InstancedMesh(M.geo(k), M.mat, Math.max(1, L.length)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); woods.push({ k, m, L, s, g: -1 }); };
-    const big = at.slice(0, 70), low = at.slice(70); mk('tree', big.filter((_, i) => i % 3 !== 0), 1.5); mk('camellia', big.filter((_, i) => i % 6 === 0), 1.35); mk('cherry', big.filter((_, i) => i % 6 === 3), 1.25); mk('tuft', low, 1);
+    const big = at.slice(0, BIG), low = at.slice(BIG); mk('tree', big.filter((_, i) => i % 3 !== 0), 1.5); mk('camellia', big.filter((_, i) => i % 6 === 0), 1.35); mk('cherry', big.filter((_, i) => i % 6 === 3), 1.25); mk('tuft', low, 1);
     bugAt = Array.from({ length: 16 }, (_, i) => [-13 + (i * 7.3) % 27, -4 - (i * 5.1) % 33, i * 1.7]); bugs = new T.InstancedMesh(M.geo('nabi'), new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 1 }), 16); bugs.frustumCulled = false; scene.add(bugs);
     for (let i = 0; i < 4 && i < low.length; i++) { const q = low[i * 5 % low.length], m = put('noru', q[0] + .9, q[1], i * 2, .95); m.visible = false; roe.push(m); }
   };
@@ -115,7 +115,7 @@
       if (h.act) { const a = h.act, u = a.t -= dt; if (a.k === 'shake') m.rotation.y += Math.cos(u * 20) * dt * 7 * k; else if (a.k === 'rear') m.rotation.x = -.42 * Math.sin(Math.max(0, Math.min(1, u / .7)) * Math.PI); else if (a.k === 'nod') m.rotation.x = .3 + Math.sin(u * 13) * .22; if (u <= 0) h.act = null; }
       if (h.rider) { const r = h.rider; r.position.set(m.position.x, m.position.y + .8, m.position.z); r.rotation.y = m.rotation.y; if ((h.ride -= dt) <= 0) { scene.remove(r); h.rider = null; h.ride = 0; if (N.onRide) N.onRide(h.i); } } }
     const ph = t / 6 % 1, pose = calm ? 2 : Math.floor(t / 6) % 4, sq = ph < .08 ? .85 + ph / .08 * .15 : 1; yogis.forEach((m, i) => { const g = M.geo('yoga_' + pose); if (m.geometry !== g) m.geometry = g; m.scale.y = .95 * sq * (1 + Math.sin(t * 1.6) * .012); });
-    sailT += dt * k; sail.forEach((m, i) => { const u = sailT * .03 + i * 3.1416; m.position.set(Math.sin(u) * 46, Math.sin(t * 1.3 + i * 2) * .09 * k, -116 + Math.cos(u) * 6); m.rotation.set(0, Math.atan2(Math.cos(u) * 46, -Math.sin(u) * 6), Math.sin(t * 1.1 + i) * .03 * k); });
+    sailT += dt * k; sail.forEach((m, i) => { const u = sailT * .02 + i * 3.1416; m.position.set(38 + Math.sin(u) * 82, Math.sin(t * 1.3 + i * 2) * .09 * k, -112 + Math.cos(u) * 6); m.rotation.set(0, Math.atan2(Math.cos(u) * 82, -Math.sin(u) * 6), Math.sin(t * 1.1 + i) * .03 * k); });
     squid.forEach((b, i) => { b.m.position.y = Math.sin(t * 1.2 + i * 2) * .1 * k; b.m.rotation.z = Math.sin(t + i) * .025 * k; b.b.material.color.setScalar(.75 + night * .6); });
     // 불빛: 가로등, 한치배, 불턱, 집
     const on = Math.max(night, dusk * .45); glow.visible = on > .02; glow.material.opacity = on * .8; if (!glow.visible) return; let n = 0;

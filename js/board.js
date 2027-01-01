@@ -47,7 +47,7 @@
   // '제주 바다 돕기'를 열어 본 사람 수를 셉니다: 한 사람당 한 번만 적고, 10분에 한 번만 다시 셉니다 (규칙은 sim.js의 S.spread)
   const KNOWN = 'sumbi.known', kn = { n: 0, me: 0, up: 0 }; let knownAt = 0; try { Object.assign(kn, JSON.parse(localStorage.getItem(KNOWN) || '{}')); } catch (e) { } root.SIM.known = Math.max(0, Math.min(99999, +kn.n || 0));
   const keep = () => { kn.n = root.SIM.known; try { localStorage.setItem(KNOWN, JSON.stringify(kn)); } catch (e) { } };
-  const known = () => { if (!db || Date.now() - knownAt < 6e5) return; knownAt = Date.now(); db.collection('seen').limit(2000).get().then(q => { if (q.metadata && q.metadata.fromCache) return; root.SIM.known = Math.max(q.docs.length, kn.me ? 1 : 0); keep(); }, () => {}); };
+  const known = () => { if (!db || Date.now() - knownAt < 6e5) return; knownAt = Date.now(); db.collection('seen').limit(2000).get().then(q => { if (!q || !q.docs || (q.metadata && q.metadata.fromCache)) return; root.SIM.known = Math.max(q.docs.length, kn.me ? 1 : 0); keep(); }, () => {}); };
   const seen = () => { if (!kn.me) { kn.me = 1; root.SIM.known = Math.max(root.SIM.known, 1); keep(); } if (db && can && !kn.up && !busy) { kn.up = 1; keep(); db.doc('seen/' + me).set({ at: Date.now() }).then(() => { knownAt = 0; }, () => { kn.up = 0; keep(); }); } known(); };
   B.need = () => { seen(); if ((state === 'off' || state === 'none') && Date.now() - tried > 30000) { tried = Date.now(); state = 'wait'; Promise.resolve(G.link()).then(ok => { if (!ok && state === 'wait') state = 'none'; }); } B.watch(); };
   const tipWrite = async (who, edit) => {

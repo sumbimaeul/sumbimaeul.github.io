@@ -70,23 +70,18 @@
     if (v === 1) { x = 5.45 * c; z = 4.3 * s; } else if (v === 2) { const r = sup(3); z = 4.1 * r * s; x = 5.05 * r * c + z * .3; } else if (v === 3) { x = (5.45 - 1.55 * s) * c; z = 4.3 * s; }
     else if (v === 4) { const r = sup(3.2); x = 5.5 * r * c; z = 3.95 * r * s + .45 - (.5 + .5 * Math.cos(x / 3.3 * Math.PI)); } else { const r = sup(4.5); x = 5.9 * r * c; z = 4.5 * r * s; } const e = zturn(i, x, z); return [e[0] * (k || 1), e[1] * (k || 1)]; };
   W.cellPos = (k, c, r) => { const w = S.width(k); return V((c - S.COLS / 2 + w / 2) * CELL, LAND_Y, ROW0 - (r + w / 2) * CELL); };
-  W.places = [['한라산', 3, 13, -48], ['성산일출봉', -36, 8, -5], ['우도', -41, 7.5, 24]];
+  W.places = [['한라산', D.isle.halla[0], 15, D.isle.halla[1]], ['성산일출봉', D.isle.ilchul[0], 8, D.isle.ilchul[1]], ['우도', D.isle.udo[0], 7.5, D.isle.udo[1]]];
   const PIER = V(-9.5, .2, 1.7);
 
   // --- 해안선 ---
-  const coast = () => {
-    const p = []; for (let i = 0; i <= 40; i++) { const x = -22 + i * 1.1; p.push([x, 1.6 + .7 * Math.sin(x * .45) + .4 * Math.sin(x * 1.1 + 1)]); }
-    p.push([24.5, -2], [27, -12], [28, -26], [30, -42], [27, -58], [15, -69], [0, -73], [-15, -69], [-27, -58], [-30, -42], [-28, -26], [-27, -12], [-24.5, -2]); return p;
-  };
-  const shapeOf = (pts, grow) => { const s = new T.Shape(); pts.forEach(([x, z], i) => { const y = z + 18, k = 1 + grow / 22; i ? s.lineTo(x * k, -(y * k - 18)) : s.moveTo(x * k, -(y * k - 18)); }); s.closePath(); return s; };
+  const coast = () => D.coast; // 실제 제주 윤곽 (js/data.js)
+  const shapeOf = (pts, grow) => { const s = new T.Shape(); (grow ? D.poly.grow(pts, grow) : pts).forEach(([x, z], i) => i ? s.lineTo(x, -z) : s.moveTo(x, -z)); s.closePath(); return s; };
   // 모래사장 가장자리에서 m만큼 떨어진 바다로 밀어냅니다. 돌고래와 거북이가 뭍에 오르지 않게 해요
-  let sandP = null;
-  W.beach = (x, z) => { // [모래까지 거리(안쪽은 음수), 가장 가까운 가장자리 점]
-    if (!sandP) sandP = coast().map(([a, b]) => { const k = 1 + 3.2 / 22; return [a * k, (b + 18) * k - 18]; }); let best = 1e9, nx = 0, nz = 0, inside = false;
-    for (let i = 0, j = sandP.length - 1; i < sandP.length; j = i++) { const [ax, az] = sandP[j], [bx, bz] = sandP[i], ex = bx - ax, ez = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez))), px = ax + ex * u, pz = az + ez * u, d = Math.hypot(x - px, z - pz); if (d < best) { best = d; nx = px; nz = pz; } if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) inside = !inside; }
-    return [inside ? -best : best, nx, nz];
-  };
-  W.offshore = (x, z, m) => { const [d, nx, nz] = W.beach(x, z); if (d >= m) return [x, z]; const l = Math.abs(d) || 1e-6, s = (d < 0 ? -1 : 1) * m / l; return [nx + (x - nx) * s, nz + (z - nz) * s]; };
+  W.beach = (x, z) => D.poly.near(D.sand, x, z); // [모래까지 거리(안쪽은 음수), 가장 가까운 가장자리 점 x, z]
+  W.grass = (x, z) => D.poly.near(D.coast, x, z)[0] < 0; // 풀밭 위인지(모래밭과 바다는 false)
+  // 그 자리에서 바다 쪽을 보는 방향: 뭍에서는 가장 가까운 바닷가 쪽, 바다에서는 섬에서 멀어지는 쪽
+  W.seaward = (x, z) => { const [d, nx, nz] = W.beach(x, z), s = d < 0 ? 1 : -1, dx = (nx - x) * s, dz = (nz - z) * s; return Math.hypot(dx, dz) > .5 ? Math.atan2(dx, dz) : Math.atan2(x - 40, z + 36); };
+  W.offshore = (x, z, m) => { const [d, nx, nz] = W.beach(x, z); if (d < m) { const l = Math.abs(d) || 1e-6, s = (d < 0 ? -1 : 1) * m / l; x = nx + (x - nx) * s; z = nz + (z - nz) * s; } for (const [a, b, r] of ROCKS) { const l = Math.hypot(x - a, z - b); if (l < r + 1) { const k = (r + 1) / (l || 1e-6); x = a + (x - a) * k; z = b + (z - b) * k; } } return [x, z]; }; /* 모래에서 m만큼, 둘레의 작은 섬에서도 한 칸 떨어진 바다 위로 밀어냅니다 */
   const slab = (grow, h, top, color) => { const g = new T.ExtrudeGeometry(shapeOf(coast(), grow), { depth: h, bevelEnabled: true, bevelSize: .35, bevelThickness: .25, bevelSegments: 2 }); g.rotateX(-Math.PI / 2); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color, roughness: .95 })); m.position.y = top - h - .25; m.receiveShadow = true; return m; };
 
   const lawn = () => { // 잔디: 칸이 은은하게 보이는 결 + 풀 얼룩
@@ -97,11 +92,12 @@
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / 16, 1 / 16); t.offset.set(0, 1 / 16); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   };
 
+  const MASK = [-75, 200, -96, 216]; let shoal = null; // 물 마스크가 덮는 범위: x 시작, 너비, z 시작, 깊이
   const paintMask = () => { // R: 열린 바당, G: 섬 가까이(거품·얕은 물)
-    const c = maskCv.getContext('2d'), sx = x => (x + 60) / 120 * 512, sz = z => (z + 90) / 210 * 512;
-    c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(0, 0, 512, 512); c.globalCompositeOperation = 'lighter';
-    c.fillStyle = 'rgb(0,255,0)'; c.filter = 'blur(9px)'; c.beginPath(); coast().forEach(([x, z], i) => { const y = (z + 18) * 1.1 - 18; i ? c.lineTo(sx(x * 1.1), sz(y)) : c.moveTo(sx(x * 1.1), sz(y)); }); c.fill();
-    for (const [x, z, r] of [[-36, -5, 9], [-29, -8, 7], [-41, 24, 9], [31.5, -29, 8], [44, -35, 6], [26, 6, 3.5], [7, -77, 6.5], [-12, -76, 8]]) { c.beginPath(); c.ellipse(sx(x), sz(z), r / 120 * 512, r / 210 * 512, 0, 0, 7); c.fill(); }
+    const c = maskCv.getContext('2d'), w = maskCv.width, h = maskCv.height, sx = x => (x - MASK[0]) / MASK[1] * w, sz = z => (z - MASK[2]) / MASK[3] * h;
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'lighter';
+    c.fillStyle = 'rgb(0,255,0)'; c.filter = 'blur(9px)'; c.beginPath(); (shoal || (shoal = D.poly.grow(coast(), 2.2))).forEach(([x, z], i) => i ? c.lineTo(sx(x), sz(z)) : c.moveTo(sx(x), sz(z))); c.fill();
+    for (const [x, z, r] of D.isle.islets) { c.beginPath(); c.ellipse(sx(x), sz(z), r / MASK[1] * w, r / MASK[3] * h, 0, 0, 7); c.fill(); }
     c.filter = 'blur(5px)'; c.fillStyle = 'rgb(255,0,0)'; S.state.zones.forEach((_, i) => { const p = W.zonePos(i); if (!i) { c.fillRect(sx(p.x - 6), sz(p.z - 4.6), sx(12) - sx(0), sz(9.2) - sz(0)); return; } c.beginPath(); for (let n = 0; n < 28; n++) { const [x, z] = W.zoneEdge(i, n / 28 * 6.2832, 1.07); n ? c.lineTo(sx(p.x + x), sz(p.z + z)) : c.moveTo(sx(p.x + x), sz(p.z + z)); } c.fill(); }); c.filter = 'none'; maskTx.needsUpdate = true;
   };
 
@@ -114,13 +110,15 @@
 
     // 섬
     scene.add(slab(3.2, 2.4, .12, '#ecd49a'), slab(.6, 1.6, .42, '#57545a')); const top = slab(0, 1.4, LAND_Y, '#ffffff'); top.material.map = lawn(); scene.add(top);
-    // 하도리 앞바다에서 섬을 바라본 방향: 왼쪽(동쪽)에 성산일출봉과 우도, 뒤쪽에 한라산, 오른쪽(서쪽)에 월정리 풍력발전기
+    // 하도리 앞바다에서 섬을 바라본 방향: 왼쪽(동쪽) 끝에 성산일출봉과 우도, 오른쪽(서쪽)으로 섬이 길게 뻗고 그 가운데에 한라산
     const put = (k, x, y, z, s, r) => { const m = M.make(k); m.position.set(x, y, z); m.scale.setScalar(s || 1); m.rotation.y = r || 0; scene.add(m); return m; };
-    put('hallasan', 3, .5, -48, .6).scale.y = .78;  put('oreum', -17.5, .5, -40, 1); put('oreum', 19.5, .5, -43, .85); put('oreum', -19, .5, -52, .7);
-    put('ilchulbong', -36, 0, -5, 1, .4); put('udo', -41, 0, 24, 1, .5);
-    W.rotors = [[32, 1, .9], [37, -9, 1], [39, -17, .95]].map(([x, z, s], i) => { put('mill', x, -.3, z, s, .35); const r = put('rotor', x + .26 * s, 11 * s - .3, z + .8 * s, s, .35); r.userData.o = i; return r; });
+    const IS = D.isle; put('hallasan', IS.halla[0], .5, IS.halla[1], IS.halla[2]).scale.y = IS.halla[2] * 1.3; IS.oreum.forEach(([x, z, s]) => put('oreum', x, .5, z, s));
+    put('ilchulbong', IS.ilchul[0], 0, IS.ilchul[1], 1, .4); put('udo', IS.udo[0], 0, IS.udo[1], 1, .5);
+    W.rotors = IS.mills.map(([x, z, s], i) => { put('mill', x, LAND_Y - .1, z, s, .35); const r = put('rotor', x + .26 * s, 11 * s + LAND_Y - .1, z + .8 * s, s, .35); r.userData.o = i; return r; }); // 행원 바닷가의 풍력발전기
     N.paths(coast());
-    for (let i = 0; i < 46; i++) { const m = M.make('rock'), pts = coast(), p = pts[i % pts.length]; if (Math.abs(p[0] - PIER.x) < 1.6 && p[1] > 0) continue; m.position.set(p[0] * 1.08, -.1, (p[1] + 18) * 1.08 - 18 + M.R(-.3, .5)); m.rotation.y = i; m.scale.setScalar(M.R(.6, 1.5)); scene.add(m); }
+    for (let i = 0; i < 41; i++) { const m = M.make('rock'), p = coast()[i]; if (Math.abs(p[0] - PIER.x) < 1.6) continue; m.position.set(p[0] * 1.08, -.1, (p[1] + 18) * 1.08 - 18 + M.R(-.3, .5)); m.rotation.y = i; m.scale.setScalar(M.R(.6, 1.5)); scene.add(m); } /* 마을 앞 바닷가의 갯바위 */
+    { const at = D.poly.spaced(D.poly.grow(coast(), 1.9), 6.5).filter(([x, z]) => !(Math.abs(x) < 25 && z > 0)), rk = new T.InstancedMesh(M.geo('rock'), M.mat, at.length), o = new T.Object3D(); rk.castShadow = rk.receiveShadow = true; rk.frustumCulled = false; /* 섬 둘레의 갯바위는 한 번에 그립니다 */
+      at.forEach(([x, z], i) => { o.position.set(x + M.R(-.4, .4), -.1, z + M.R(-.4, .4)); o.rotation.y = i * 1.7; o.scale.setScalar(M.R(.6, 1.5)); o.updateMatrix(); rk.setMatrixAt(i, o.matrix); }); scene.add(rk); }
     for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, m = M.make(i % 5 ? 'tree' : 'palm'); let n = 0; do m.position.set(s * M.R(8, 14.8), LAND_Y, M.R(-36, -30)); while (!N.clear(m.position.x, m.position.z, 2) && n++ < 20); if (i % 5) trees.push(m); m.rotation.y = i; m.scale.setScalar(M.R(.9, 1.5)); scene.add(m); hill.push(m); }
     forest = new T.Group(); scene.add(forest);
     lawnMat = top.material; M.snowy(lawnMat, 1); 
@@ -131,16 +129,16 @@
     W.boats = [0, 1].map(i => { const b = M.make('boat'); b.position.set(PIER.x + (i ? 2.3 : -2.2), 0, PIER.z + 3.2 - i * .5); b.rotation.y = i ? .15 : -.1; b.userData.pick = { t: 'orders' }; scene.add(b); return b; }); pier.userData.pick = { t: 'orders' }; W.boats.push(pier);
 
     // 바다
-    bed = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({ color: '#1b8f9d', roughness: 1 })); bed.rotation.x = -Math.PI / 2; bed.position.y = -2.6; scene.add(bed);
+    bed = new T.Mesh(new T.PlaneGeometry(600, 600), new T.MeshStandardMaterial({ color: '#1b8f9d', roughness: 1 })); bed.rotation.x = -Math.PI / 2; bed.position.y = -2.6; scene.add(bed);
     bedMat = new T.MeshStandardMaterial({ color: '#e8cf94', roughness: 1 }); padMat = new T.MeshStandardMaterial({ color: '#a58f68', roughness: 1 });
-    maskCv = document.createElement('canvas'); maskCv.width = maskCv.height = 512; maskTx = new T.CanvasTexture(maskCv); maskTx.flipY = false;
-    water = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { night: { value: 0 }, dusk: { value: 0 }, t: M.time, h: { value: .3 }, mask: { value: maskTx }, fogC: { value: scene.background } },
+    maskCv = document.createElement('canvas'); maskCv.width = 800; maskCv.height = 512; maskTx = new T.CanvasTexture(maskCv); maskTx.flipY = false;
+    water = new T.Mesh(new T.PlaneGeometry(600, 600), new T.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { night: { value: 0 }, dusk: { value: 0 }, t: M.time, h: { value: .3 }, mask: { value: maskTx }, box: { value: new T.Vector4(...MASK) }, fogC: { value: scene.background } },
       vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-      fragmentShader: `varying vec3 w;uniform float t,h,night,dusk;uniform sampler2D mask;uniform vec3 fogC;
+      fragmentShader: `varying vec3 w;uniform float t,h,night,dusk;uniform sampler2D mask;uniform vec3 fogC;uniform vec4 box;
 vec2 r2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
 float vor(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=.5+.45*sin(t*.7+6.28*r2(i+g));float d=length(g+o-f);if(d<a){b=a;a=d;}else b=min(b,d);}return b-a;}
-void main(){vec2 uv=vec2((w.x+60.)/120.,(w.z+90.)/210.);vec4 m=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?vec4(0.):texture2D(mask,uv);
+void main(){vec2 uv=vec2((w.x-box.x)/box.y,(w.z-box.z)/box.w);vec4 m=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?vec4(0.):texture2D(mask,uv);
 float open=m.r,near=smoothstep(.02,.75,m.g);vec2 p=w.xz+vec2(sin(w.z*.6+t*.5),cos(w.x*.5+t*.4))*.25;
 float c=vor(p*.42),line=1.-smoothstep(.03,.11,c);
 vec3 deep=mix(vec3(.13,.36,.42),vec3(.03,.45,.60),h),shal=mix(vec3(.38,.62,.60),vec3(.16,.80,.80),h);
@@ -149,7 +147,7 @@ float l=line*mix(.10,.26,max(open,near));col=mix(col,vec3(1.),l);a=max(a,l);
 float e=m.g+.03*sin(t*1.1+w.x*.7)+.02*sin(w.x*2.3+t);float foam=smoothstep(.60,.64,e)*(1.-smoothstep(.70,.86,e))+.55*smoothstep(.40,.42,e+.03*sin(t*.8))*(1.-smoothstep(.43,.46,e+.03*sin(t*.8)));
 col=mix(col,vec3(1.),clamp(foam,0.,1.));a=max(a,foam*.9);
 float f=smoothstep(95.,190.,distance(cameraPosition,w));col=mix(col,mix(col*vec3(1.1,.7,.9),vec3(.93,.47,.40),.52)+line*vec3(.28,.17,.04),dusk*.9);col=mix(col,col*vec3(.3,.4,.62)+vec3(.0,.015,.06)+line*vec3(.05,.07,.12),night);gl_FragColor=vec4(mix(col,pow(fogC,vec3(.4545)),f),mix(a,1.,f));
-}` })); water.rotation.x = -Math.PI / 2; water.renderOrder = 5; scene.add(water);
+}` })); water.rotation.x = -Math.PI / 2; water.renderOrder = 5; water.position.x = bed.position.x = 25; scene.add(water); /* 섬이 오른쪽으로 길어서 바다도 그쪽으로 옮깁니다 */
 
     // 파티클
     const bg = new T.SphereGeometry(.09, 8, 6), bm = new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .85 });
@@ -206,18 +204,36 @@ float f=smoothstep(95.,190.,distance(cameraPosition,w));col=mix(col,mix(col*vec3
   const lerpA = (a, b, k) => { let d = (b - a) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; return a + d * k; };
   const groundZ = z => z < 1.4 ? LAND_Y : z < 4 ? LAND_Y - (z - 1.4) / 2.6 * (LAND_Y + .35) : -.35;
   // 섬 둘레 길목: 옆·뒤 바당을 오갈 때 섬과 바위를 가로지르지 않고 이 길을 따라 돕니다
-  const ROCKS = [[-36, -5, 9], [-29, -8, 7], [-41, 24, 9], [31.5, -29, 8], [44, -35, 6], [26, 6, 3.5], [7, -77, 6.5], [-12, -76, 8], [35, -14, 5]];
+  const ROCKS = D.isle.islets;
   const openSea = (x, z, m) => W.beach(x, z)[0] > m && ROCKS.every(([a, b, r]) => Math.hypot(x - a, z - b) > r + m); W.openSea = (x, z, m) => openSea(x, z, m);
-  let lane = null; const laneAt = k => { if (!lane) { lane = []; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.2832, dx = Math.sin(a), dz = Math.cos(a); let r = 20; while (r < 140 && !openSea(dx * r, -36 + dz * r, 3.2)) r += .5; lane.push([dx * r, -36 + dz * r]); } } return lane[((k % 72) + 72) % 72]; };
+  // 길목은 모래밭에서 3.4 떨어져 섬을 한 바퀴 도는 점들(간격 4)입니다. 바위섬에 걸리는 구간은 그 바위섬의 바다 쪽으로 둥글게 돌아갑니다
+  let lane = null; const STEP = 4, lanes = () => { if (lane) return lane; let L = D.poly.spaced(D.poly.grow(D.sand, 3.4), STEP);
+    for (const [a, b, r] of ROCKS) { const R = r + 3.4, inn = L.map(([x, z]) => Math.hypot(x - a, z - b) < R), n = L.length; if (!inn.some(v => v) || inn.every(v => v)) continue;
+      let s = 0; while (!(inn[s] && !inn[(s + n - 1) % n])) s++; let e = s; while (inn[(e + 1) % n]) e = (e + 1) % n; /* s부터 e까지가 바위섬에 걸린 구간 */
+      const p0 = L[(s + n - 1) % n], p1 = L[(e + 1) % n], a0 = Math.atan2(p0[1] - b, p0[0] - a); let da = Math.atan2(p1[1] - b, p1[0] - a) - a0; da -= Math.round(da / 6.2832) * 6.2832;
+      const alt = da > 0 ? da - 6.2832 : da + 6.2832, out = d => W.beach(a + Math.cos(a0 + d / 2) * R, b + Math.sin(a0 + d / 2) * R)[0], d = out(da) >= out(alt) ? da : alt, m = Math.max(1, Math.round(Math.abs(d) * R / STEP));
+      const keep = []; for (let k = (e + 1) % n; k !== s; k = (k + 1) % n) keep.push(L[k]); for (let k = 1; k <= m; k++) { const t = a0 + d * k / (m + 1); keep.push([a + Math.cos(t) * R, b + Math.sin(t) * R]); } L = keep; }
+    return lane = L; };
+  const laneAt = k => { const L = lanes(); return L[((k % L.length) + L.length) % L.length]; }, laneOf = (x, z) => { const L = lanes(); let b = 0, bd = 1e9; for (let i = 0; i < L.length; i++) { const d = (L[i][0] - x) * (L[i][0] - x) + (L[i][1] - z) * (L[i][1] - z); if (d < bd) { bd = d; b = i; } } return b; };
+  W.lane = () => lanes().map(q => q.slice()); W.diverAt = i => { const a = actors[i]; return a ? [a.g.position.x, a.g.position.z] : null; }; // 점검용
+  // 곧은 길이 산(한라산, 오름)이나 바위섬을 지나면 500을, 마을 한가운데를 가로지르면 30을 돌려줍니다(길을 고를 때 그만큼 먼 길로 칩니다)
+  const HILLS = [[D.isle.halla[0], D.isle.halla[1], 30 * D.isle.halla[2] + 1], ...D.isle.oreum.map(([x, z, s]) => [x, z, 5 * s + 1])];
+  const blocked = (ax, az, bx, bz, town) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2)); let pen = 0; for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; for (const [hx, hz, hr] of HILLS) if (Math.hypot(x - hx, z - hz) < hr) return 500; for (const [rx, rz, rr] of ROCKS) if (Math.hypot(x - rx, z - rz) < rr + 1.5) return 500; if (town && Math.abs(x) < 15 && z < -2 && z > -27) pen = 30; } return pen; };
+  const gapOf = (i, j) => { const K = lanes().length, f = ((j - i) % K + K) % K; return Math.min(f, K - f); }, dirOf = (i, j) => { const K = lanes().length, f = ((j - i) % K + K) % K; return f <= K - f ? 1 : -1; };
+  // 뭍에 있는 v가 바다로 들어설(바다에서 나올) 길목: 걸을 거리와 헤엄칠 거리를 더해 가장 가까운 곳. v가 바다에 있으면 가장 가까운 길목
+  const enter = (v, other) => { if (W.beach(v.x, v.z)[0] > 0) return laneOf(v.x, v.z); const L = lanes(); let b = 0, bc = 1e9; for (let k = 0; k < L.length; k++) { let c = Math.hypot(L[k][0] - v.x, L[k][1] - v.z) + gapOf(k, other) * STEP; if (c >= bc) continue; c += blocked(v.x, v.z, L[k][0], L[k][1]); if (c < bc) { bc = c; b = k; } } return b; };
+  // 바다에서 바다로 갈 때의 지름길: 길목 k에서 곧장 건너갈(뭍을 걸어서 가로지를) 길목. 섬 동쪽 끝은 뭍이 좁아서, 한 바퀴 도는 것보다 가로지르는 편이 훨씬 가깝습니다. 지름길이 없으면 null
+  const hopFrom = (k, end) => { const L = lanes(), round = gapOf(k, end) * STEP; if (round < 60) return null; let b = null, bc = round * .8; for (let j = 0; j < L.length; j++) { if (gapOf(j, k) < 3) continue; let c = Math.hypot(L[j][0] - L[k][0], L[j][1] - L[k][1]) + gapOf(j, end) * STEP; if (c >= bc) continue; c += blocked(L[k][0], L[k][1], L[j][0], L[j][1], 1); if (c < bc) { bc = c; b = j; } } return b; };
+  W.enter = (x, z, k) => enter({ x, z }, k); W.hop = hopFrom; // 점검용
   const clearTo = (p, q, h) => { const dx = q.x - p.x, dz = q.z - p.z, n = Math.max(2, Math.ceil(Math.hypot(dx, dz) / 1.5)); for (let i = 1; i < n; i++) { const x = p.x + dx * i / n, z = p.z + dz * i / n; if (Math.hypot(x - h.x, z - h.z) < 11) continue; if (!openSea(x, z, 1.2)) return false; } return true; };
-  // p에서 q로 갈 때 지금 향할 곳과 남은 길이. 곧장 갈 수 있으면 곧장 가고, 아니면 섬 둘레 길목을 따라 돕니다.
+  // p에서 q로 갈 때 지금 향할 곳과 남은 길이. 곧장 갈 수 있으면 곧장 가고, 아니면 섬 둘레 길목을 따라 돕니다. 뭍이 좁은 곳에서는 걸어서 가로질러 건너편 바닷가로 나갑니다
   // 한 번 정한 길(곧장 / 길목 방향)은 그 목적지에 닿을 때까지 바꾸지 않습니다. 매 화면마다 다시 고르면 바닷가에서 두 길 사이를 오가며 제자리에서 떨립니다
-  const angOf = (x, z) => Math.atan2(x, z + 36), laneOf = (x, z) => Math.round(angOf(x, z) / 6.2832 * 72);
-  const via = (a, p, q, h) => { const L = Math.hypot(q.x - p.x, q.z - p.z), key = Math.round(q.x * 2) + ',' + Math.round(q.z * 2); let n = a.nav; if (!n || n.key !== key) n = a.nav = { key, direct: false, k: null, dir: 0 };
-    if (!n.direct && clearTo(p, q, h)) n.direct = true; if (n.direct) return [q.x, q.z, L];
-    let d = angOf(q.x, q.z) - angOf(p.x, p.z); d -= Math.round(d / 6.2832) * 6.2832; if (n.k === null) { n.k = laneOf(p.x, p.z); n.dir = d > 0 ? 1 : -1; }
-    let w = laneAt(n.k); if (Math.hypot(p.x - w[0], p.z - w[1]) < 1.5) { if ((((n.k - laneOf(q.x, q.z)) % 72) + 72) % 72 === 0) { n.direct = true; return [q.x, q.z, L]; } n.k += n.dir; w = laneAt(n.k); } // 목적지와 같은 길목에 닿으면 거기서부터는 곧장
-    return [w[0], w[1], Math.max(L, Math.abs(d) * 46 + 8)]; };
+  const via = (a, p, q, h) => { const L = Math.hypot(q.x - p.x, q.z - p.z), key = Math.round(q.x * 2) + ',' + Math.round(q.z * 2); let n = a.nav; if (!n || n.key !== key) n = a.nav = { key, direct: false, k: null, dir: 0, end: 0, hop: null, t: 0 };
+    if (!n.direct && --n.t < 0) { n.t = 5; if (clearTo(p, q, h)) n.direct = true; } if (n.direct) return [q.x, q.z, L]; /* 곧장 갈 수 있는지는 여섯 화면에 한 번만 살핍니다 */
+    if (n.k === null) { n.k = enter(p, laneOf(q.x, q.z)); n.end = enter(q, n.k); if (W.beach(p.x, p.z)[0] > 0 && W.beach(q.x, q.z)[0] > 0) n.hop = hopFrom(n.k, n.end); n.dir = dirOf(n.hop === null ? n.k : n.hop, n.end); }
+    let w = laneAt(n.k), d = Math.hypot(p.x - w[0], p.z - w[1]); if (d < 1.5) { if (n.hop !== null) { n.k = n.hop; n.hop = null; } else if (!gapOf(n.k, n.end)) { n.direct = true; return [q.x, q.z, L]; } else n.k += n.dir; w = laneAt(n.k); d = Math.hypot(p.x - w[0], p.z - w[1]); } // 목적지 쪽 길목에 닿으면 거기서부터는 곧장
+    const x = n.hop === null ? null : laneAt(n.hop), rest = x ? Math.hypot(x[0] - w[0], x[1] - w[1]) + gapOf(n.hop, n.end) * STEP : gapOf(n.k, n.end) * STEP;
+    return [w[0], w[1], Math.max(L, rest + d + 8)]; };
   const groundD = d => d < -3 ? LAND_Y : d < -.4 ? LAND_Y - (d + 3) / 2.6 * (LAND_Y + .35) : -.35; // 모래밭 가장자리에서 d만큼 나간 곳의 바닥 높이
   const stepActor = (a, dt, t) => {
     const d = S.state.divers[a.i], sk = (d && d.skin) || 'basic'; if (a.skin !== sk) { if (a.skin) W.burst(V(a.g.position.x, a.g.position.y + .6, a.g.position.z), 14); a.skin = sk; a.b.geometry = M.geo('diver_' + sk); a.f.geometry = M.geo('taewak_' + sk); }
@@ -288,9 +304,9 @@ float f=smoothstep(95.,190.,distance(cameraPosition,w));col=mix(col,mix(col*vec3
   const onPlane = y => { pl.constant = -y; return ray.ray.intersectPlane(pl, hit) ? hit.clone() : null; };
   // 바당이 놓인 범위(다음에 열릴 자리까지). 화면을 옮기거나 멀리 볼 수 있는 한계를 여기에 맞춥니다
   let extC = null; const ext = () => { const s = S.state, n = s.zones.length; if (!extC || extC.s !== s || extC.n !== n || extC.wf !== s.wf) { const e = extC = { s, n, wf: s.wf, x0: 0, x1: 0, z0: 0, z1: 0 }; for (let i = 0; i <= n; i++) { const p = W.zonePos(i); e.x0 = Math.min(e.x0, p.x); e.x1 = Math.max(e.x1, p.x); e.z0 = Math.min(e.z0, p.z); e.z1 = Math.max(e.z1, p.z); } } return extC; };
-  const clampCam = () => { const e = ext(); goal.x = Math.max(Math.min(-40, e.x0 - 6), Math.min(Math.max(40, e.x1 + 6), goal.x)); goal.z = Math.max(-96, Math.min(Math.max(26 + S.rows() * 9.4, e.z1 + 12), goal.z)); };
+  const clampCam = () => { const e = ext(); goal.x = Math.max(Math.min(-52, e.x0 - 6), Math.min(Math.max(118, e.x1 + 6), goal.x)); goal.z = Math.max(-96, Math.min(Math.max(26 + S.rows() * 9.4, e.z1 + 12), goal.z)); };
   W.pan = (x0, y0, x1, y1) => { watch = null; cast(x0, y0); const a = onPlane(0); cast(x1, y1); const b = onPlane(0); if (a && b) { goal.x += a.x - b.x; goal.z += a.z - b.z; clampCam(); look.copy(goal); } };
-  const farOf = () => { const e = ext(); return Math.min(250, (free ? 150 : 115) + S.rows() * 14 + (S.state.back || 0) * 8 + Math.max(0, Math.max(-e.x0, e.x1) - 28) * 2.4 + Math.max(0, -e.z0 - 12) * .9); };
+  const farOf = () => { const e = ext(); return Math.min(300, (free ? 190 : 115) + S.rows() * 14 + (S.state.back || 0) * 8 + Math.max(0, Math.max(-e.x0, e.x1) - 28) * 2.4 + Math.max(0, -e.z0 - 12) * .9); };
   W.signFade = () => { const far = farOf() * .95; return Math.max(0, Math.min(1, (far - dist) / Math.max(1, far - 82))); }; // 멀리 축소할수록 바당 이름표가 흐려지다가 가장 멀리서는 사라집니다
   W.zoom = f => { if (watch) watch.back = null; const far = farOf(); distGoal = Math.max(free ? 3.4 : 7, Math.min(far, distGoal * f)); }; // 맵이 넓어질수록 더 멀리서 볼 수 있습니다
   // 구경하기: 한 손가락으로 돌리고 기울입니다. follow는 해녀 한 명을 가까이에서 따라갑니다
@@ -301,7 +317,7 @@ float f=smoothstep(95.,190.,distance(cameraPosition,w));col=mix(col,mix(col*vec3
   W.watch = (fn, dist, sec, back) => { const b = back ? [goal.x, goal.z, distGoal] : null; tour = 0; chase = -1; goal.y = 0; watch = { fn, t: sec, back: b }; if (dist) distGoal = dist; };
   W.follow = i => { watch = null; chase = i; tilt = 0; distGoal = innerWidth < innerHeight ? 11 : 9; };
   W.turn = a => { yawGoal += a; tour = 0; }; W.away = () => Math.abs(((yawGoal - YAW0 + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI) > .3 || goal.z < -27 || Math.abs(goal.x) > 26;
-  W.visit = (x, z, d) => { W.goto(x, z, d); tour = 1; let a = Math.atan2(x, z + 33) - yawGoal; a -= Math.round(a / 6.2832) * 6.2832; yawGoal += a; }; // 바다 쪽에서 섬을 바라봅니다
+  W.visit = (x, z, d) => { W.goto(x, z, d); tour = 1; let a = W.seaward(x, z) - yawGoal; a -= Math.round(a / 6.2832) * 6.2832; yawGoal += a; }; // 바다 쪽에서 섬을 바라봅니다
   W.goto = (x, z, d) => { watch = null; tour = 0; yawGoal = YAW0 + Math.round((yawGoal - YAW0) / 6.2832) * 6.2832; goal.set(x, 0, z); if (d) distGoal = d; clampCam(); };
   W.pickPlot = (x, y) => { cast(x, y); const p = onPlane(BED + .6); if (!p) return null; let best = null, bd = 1.75; S.state.zones.forEach((_, zi) => { for (let pi = 0; pi < 6; pi++) { const q = W.plotPos(zi, pi), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; best = { t: 'plot', zi, pi }; } } }); return best; };
   W.zoneAt = (x, y) => { cast(x, y); const p = onPlane(.1); if (!p) return -1; let best = -1, bd = 5.4; S.state.zones.forEach((_, zi) => { const q = W.zonePos(zi), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; best = zi; } }); return best; }; // 화면의 그 자리에 있는 바당(없으면 -1)

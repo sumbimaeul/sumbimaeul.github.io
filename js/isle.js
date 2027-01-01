@@ -5,36 +5,37 @@
   const fairs = []; let scene, burst, road, n0, sea = [], gulls = [], dum, mer, rock, merOn = false, merT = 0, balls;
   // x, z, 바라볼 거리, 이름표 높이
   I.spots = [
-    { k: 'yongduam', n: '용두암', x: 26, z: 6, d: 30, h: 5, t: '용이 하늘로 오르려다 굳었다는 제주시 바닷가의 바위예요.' },
-    { k: 'iho', n: '이호테우 말등대', x: 35, z: -14, d: 32, h: 5, t: '조랑말을 닮은 빨간 등대와 하얀 등대가 나란히 서 있어요.' },
-    { k: 'hyeopjae', n: '협재해변', x: 31.5, z: -29, d: 34, h: 4, t: '하얀 모래와 에메랄드빛 바다 너머로 비양도가 보여요.' },
-    { k: 'nokcha', n: '녹차밭', x: 21.5, z: -33.5, d: 26, h: 2.6, t: '화산재 땅에서 자란 차나무가 줄지어 서 있어요.' },
-    { k: 'sanbang', n: '산방산', x: 20.5, z: -51.5, d: 40, h: 8, t: '종 모양으로 솟은 바위산이에요. 봄이면 발치에 유채꽃이 가득해요.' },
-    { k: 'jusang', n: '주상절리', x: 7, z: -77, d: 34, h: 5, t: '용암이 식으며 생긴 육각 기둥에 파도가 부서져요.' },
-    { k: 'jungmun', n: '중문해변', x: -12, z: -74, d: 34, h: 4, t: '파도가 좋아 서핑하러 많이 찾는 해변이에요.' },
-    { k: 'pokpo', n: '천지연폭포', x: -12.5, z: -59.5, d: 32, h: 7, t: '하늘과 땅이 만나는 연못이라는 이름을 가진 폭포예요.' },
-    { k: 'manjang', n: '만장굴', x: -23.6, z: -46, d: 28, h: 4.4, t: '용암이 흘러간 자리에 남은 긴 동굴이에요.' },
-    { k: 'ojang', n: '제주 오일장', x: -21.4, z: -31, d: 28, h: 4.4, t: '닷새마다 열리는 장터예요. 빙떡과 오메기떡, 국수가 기다려요.' },
+    { k: 'yongduam', n: '용두암', x: 46, z: 1.6, d: 30, h: 5, t: '용이 하늘로 오르려다 굳었다는 제주시 바닷가의 바위예요.' },
+    { k: 'iho', n: '이호테우 말등대', x: 57.5, z: -3.2, d: 32, h: 5, t: '조랑말을 닮은 빨간 등대와 하얀 등대가 나란히 서 있어요.' },
+    { k: 'hyeopjae', n: '협재해변', x: 100.5, z: -31.2, d: 34, h: 4, t: '하얀 모래와 에메랄드빛 바다 너머로 비양도가 보여요.' },
+    { k: 'nokcha', n: '녹차밭', x: 87.5, z: -52, d: 26, h: 2.6, t: '화산재 땅에서 자란 차나무가 줄지어 서 있어요.' },
+    { k: 'sanbang', n: '산방산', x: 82, z: -60.5, d: 40, h: 8, t: '종 모양으로 솟은 바위산이에요. 봄이면 발치에 유채꽃이 가득해요.' },
+    { k: 'jusang', n: '주상절리', x: 57, z: -73, d: 34, h: 5, t: '용암이 식으며 생긴 육각 기둥에 파도가 부서져요.' },
+    { k: 'jungmun', n: '중문해변', x: 72, z: -72, d: 34, h: 4, t: '파도가 좋아 서핑하러 많이 찾는 해변이에요.' },
+    { k: 'pokpo', n: '천지연폭포', x: 30, z: -57.6, d: 32, h: 7, t: '하늘과 땅이 만나는 연못이라는 이름을 가진 폭포예요.' },
+    { k: 'manjang', n: '만장굴', x: 28.5, z: -19, d: 28, h: 4.4, t: '용암이 흘러간 자리에 남은 긴 동굴이에요.' },
+    { k: 'ojang', n: '제주 오일장', x: 52, z: -14.5, d: 28, h: 4.4, t: '닷새마다 열리는 장터예요. 빙떡과 오메기떡, 국수가 기다려요.' },
     { k: 'seungma', n: '승마장', x: 20.6, z: -21.5, d: 26, h: 3, t: '조랑말을 타고 들판을 한 바퀴 돌아요.' },
   ];
   const spot = k => I.spots.find(s => s.k === k), put = (k, x, y, z, r, s) => { const m = M.make(k); m.position.set(x, y, z); m.rotation.y = r || 0; m.scale.setScalar(s || 1); scene.add(m); return m; };
   const near = (x, z) => road.pts.reduce((b, p, i) => { const d = Math.hypot(p.x - x, p.z - z); return d < b[1] ? [i, d] : b; }, [0, 1e9])[0];
 
   // ---- 쉬는 날 놀거리 ----
+  const HR = -.74; // 협재해변이 놓인 방향: 이곳 바닷가가 비스듬해서 모래밭과 놀이 자리를 함께 돌립니다
   const PLAY = [
     { k: 'ride', n: '조랑말 타고 올레길 가는 중', near: 1 }, { k: 'ride', n: '조랑말 타고 해안길 달리는 중', near: 1, coast: 1 },
     { k: 'olle', n: '올레길 걷는 중', near: 1 }, { k: 'yoga', n: '바다 보며 요가하는 중', near: 1, x: -19.2, z: -10.8 }, { k: 'horse', n: '승마장에서 조랑말 타는 중', near: 1, x: 20.6, z: -21.5 }, 
-    { k: 'eat', n: '오일장에서 국수 먹는 중', x: -24.1, z: -31 }, { k: 'ball', n: '협재해변에서 공놀이하는 중', x: 31, z: -28.5 }, { k: 'sun', n: '협재해변에서 일광욕하는 중', x: 30.4, z: -31.8 },
-    { k: 'surf', n: '중문에서 파도 타는 중', x: -12, z: -81 }, { k: 'see', n: '천지연폭포 구경하는 중', x: -12.5, z: -63.4, tx: -12.5, tz: -59 }, { k: 'see', n: '주상절리 구경하는 중', x: 7, z: -72.2, tx: 7, tz: -77 },
-    { k: 'see', n: '산방산 구경하는 중', x: 23.9, z: -48.6, tx: 20.5, tz: -51.5 }, { k: 'tea', n: '녹차 따는 중', x: 21.5, z: -33.1 }, { k: 'see', n: '만장굴 구경하는 중', x: -24.9, z: -43, tx: -23.6, tz: -46 },
+    { k: 'eat', n: '오일장에서 국수 먹는 중', x: 49.3, z: -14.5 }, { k: 'ball', n: '협재해변에서 공놀이하는 중', x: 99.8, z: -31.2, r: HR }, { k: 'sun', n: '협재해변에서 일광욕하는 중', x: 101.6, z: -34, r: HR },
+    { k: 'surf', n: '중문에서 파도 타는 중', x: 72, z: -79 }, { k: 'see', n: '천지연폭포 구경하는 중', x: 30, z: -61.5, tx: 30, tz: -57.1 }, { k: 'see', n: '주상절리 구경하는 중', x: 57, z: -64.4, tx: 57, tz: -73 },
+    { k: 'see', n: '산방산 구경하는 중', x: 85.4, z: -57.6, tx: 82, tz: -60.5 }, { k: 'tea', n: '녹차 따는 중', x: 87.5, z: -51.6 }, { k: 'see', n: '만장굴 구경하는 중', x: 26.7, z: -16.4, tx: 28.5, tz: -19 },
   ];
-  const facing = f => f.a === undefined ? Math.atan2(f.x, f.z + 33) : f.a; // 축제 마당이 바라보는 쪽. 구경꾼도 이쪽에 섭니다
+  const facing = f => f.a === undefined ? WORLD.seaward(f.x, f.z) : f.a; // 축제 마당이 바라보는 쪽. 구경꾼도 이쪽에 섭니다
   const SEAT = .72; I.SEAT = SEAT; // 안장 높이
   const FESTPLAY = { k: 'fest', n: '축제에서 춤추는 중' };
   const PROP = { yoga: 'mat_1', eat: 'bowl_eat', surf: 'surfboard', sun: 'mat_2' };
   const turn = (a, r, k) => { let d = (r - a.yaw) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; a.yaw += d * Math.min(1, k); };
-  const side = u => { const n = road.pts.length, i = Math.floor(u), f = u - i, p = road.pts[(i % n + n) % n], q = road.pts[((i + 1) % n + n) % n], dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz) || 1; let nx = -dz / L, nz = dx / L; if (nx * -p.x + nz * (-33 - p.z) < 0) { nx = -nx; nz = -nz; } return V(p.x + dx * f + nx * 1.55, Y, p.z + dz * f + nz * 1.55); }; // 찻길 안쪽 가장자리
-  const slot = (a, o) => { const q = o.p, i = a.i; if (q.k === 'olle' || q.k === 'ride' && !q.coast) return road.olle.getPointAt((i * .17 + .08) % 1); if (q.coast) return side(near(a.g.position.x, a.g.position.z)); if (q.k === 'yoga') return V(q.x + (i % 4) * 1.6 - 2.2, Y, q.z); if (q.k === 'eat') return V(q.x + (i % 2 ? 1 : -1) * .85, Y, q.z - 1.5 + (i % 3) * 1.5); if (q.one) return V(q.x, Y, q.z); if (q.k === 'tea') return V(q.x - 2 + (i % 4) * 1.3, Y, q.z); return V(q.x + (i % 4 - 1.5) * 1.1, Y, q.z + (i % 3) * .5); };
+  let inward = 0; const side = u => { const n = road.pts.length, i = Math.floor(u), f = u - i, p = road.pts[(i % n + n) % n], q = road.pts[((i + 1) % n + n) % n], dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz) || 1; let nx = -dz / L, nz = dx / L; if (!inward) inward = D.poly.near(D.coast, p.x + nx * 1.55, p.z + nz * 1.55)[0] < D.poly.near(D.coast, p.x - nx * 1.55, p.z - nz * 1.55)[0] ? 1 : -1; /* 찻길은 섬을 한쪽으로 도니까, 어느 쪽이 뭍 안쪽인지는 한 번만 가립니다 */ nx *= inward; nz *= inward; return V(p.x + dx * f + nx * 1.55, Y, p.z + dz * f + nz * 1.55); }; // 찻길 안쪽 가장자리
+  const slot = (a, o) => { const q = o.p, i = a.i; if (q.k === 'olle' || q.k === 'ride' && !q.coast) return road.olle.getPointAt((i * .17 + .08) % 1); if (q.coast) return side(near(a.g.position.x, a.g.position.z)); if (q.k === 'yoga') return V(q.x + (i % 4) * 1.6 - 2.2, Y, q.z); if (q.k === 'eat') return V(q.x + (i % 2 ? 1 : -1) * .85, Y, q.z - 1.5 + (i % 3) * 1.5); if (q.one) return V(q.x, Y, q.z); if (q.k === 'tea') return V(q.x - 2 + (i % 4) * 1.3, Y, q.z); { const ox = (i % 4 - 1.5) * 1.1, oz = (i % 3) * .5, c = Math.cos(q.r || 0), n = Math.sin(q.r || 0); return V(q.x + ox * c + oz * n, Y, q.z - ox * n + oz * c); } };
   const route = (from, to, far) => { const L = [from.clone()]; if (far) { const a = near(from.x, from.z), b = near(to.x, to.z), n = road.pts.length, f = (b - a + n) % n, st = f <= n - f ? 1 : -1; for (let i = a, c = 0; i !== b && c < n; i = (i + st + n) % n, c++) if (c % 3 === 0) L.push(road.pts[i].clone()); } L.push(to.clone()); return L; };
   const lenOf = L => L.reduce((s, p, i) => i ? s + Math.hypot(p.x - L[i - 1].x, p.z - L[i - 1].z) : 0, 0);
   const drop = a => { if (a.prop) { scene.remove(a.prop); a.prop = null; } a.out = null; a.idle = 0; a.f.visible = true; a.b.rotation.set(0, 0, 0); a.b.position.y = 0; a.b.scale.setScalar(1); };
@@ -66,8 +67,8 @@
     else if (q.k === 'ride') { let r; if (q.coast) { o.u = o.u === undefined ? near(p.x, p.z) : o.u; o.d = o.d || (a.i % 2 ? 1 : -1); o.u += dt * 2.6 * o.d * k; const c = side(o.u), g = side(o.u + o.d * .8); p.x = c.x; p.z = c.z; r = Math.atan2(g.x - c.x, g.z - c.z); } else { o.u = o.u === undefined ? (a.i * .17 + .08) % 1 : o.u; o.d = o.d || 1; o.u += dt * .03 * o.d * k; if (o.u > .98 || o.u < .02) { o.d *= -1; o.u = Math.max(.02, Math.min(.98, o.u)); } const c = road.olle.getPointAt(o.u), g = road.olle.getTangentAt(o.u); p.x = c.x; p.z = c.z; r = Math.atan2(g.x * o.d, g.z * o.d); } p.y = Y + SEAT + hop(9, .06); turn(a, r, dt * 7); a.prop.position.set(p.x, p.y - SEAT, p.z); a.prop.rotation.y = a.yaw; }
     else if (q.k === 'yoga') { const s = Math.floor(t / 6) % 3; face = 0; a.prop.position.set(p.x, Y + .03, p.z); if (s === 0) a.b.scale.y = .82 + Math.sin(t * 1.5) * .03; else { a.b.scale.y = 1.04; a.b.rotation[s === 1 ? 'z' : 'x'] = s === 1 ? Math.sin(t * 1.1) * .32 : .55 + Math.sin(t) * .1; } }
     else if (q.k === 'eat') { face = a.i % 2 ? -Math.PI / 2 : Math.PI / 2; p.y = Y + .14; a.b.rotation.x = Math.max(0, Math.sin(t * 3 + a.i)) * .22 * k; a.prop.position.set(q.x + (a.i % 2 ? .28 : -.28), Y + .62, p.z); }
-    else if (q.k === 'ball') { p.y = .5 + hop(5, .45); face = Math.atan2(31 - p.x, -27.6 - p.z); }
-    else if (q.k === 'sun') { p.y = .62; a.prop.position.set(p.x, .5, p.z + .6); a.b.rotation.x = -1.5; face = 1.57; a.prop.rotation.y = 1.57; a.prop.position.set(p.x - .6, .5, p.z); }
+    else if (q.k === 'ball') { p.y = .5 + hop(5, .45); face = Math.atan2(99.2 - p.x, -30.5 - p.z); }
+    else if (q.k === 'sun') { p.y = .62; a.b.rotation.x = -1.5; face = 1.57 + HR; a.prop.rotation.y = 1.57 + HR; a.prop.position.set(p.x - .6 * Math.cos(HR), .5, p.z + .6 * Math.sin(HR)); }
     else if (q.k === 'surf') { const u = t * .55 * k + a.i * 1.3; p.x = q.x + Math.sin(u) * 5; p.z = q.z - (a.i % 3) * 1.3; p.y = .25 + Math.sin(t * 1.7 + a.i) * .18 * k; a.yaw = Math.cos(u) > 0 ? 1.57 : -1.57; a.b.rotation.z = Math.sin(t * 2 + a.i) * .16 * k; a.prop.position.set(p.x, p.y - .04, p.z); a.prop.rotation.set(0, a.yaw, 0); if (Math.random() < dt * 4) burst(V(p.x - Math.cos(u), .1, p.z), 1, 1.2); }
     else if (q.k === 'tea') { face = Math.PI; a.b.rotation.x = .3 + Math.sin(t * 3 + a.i) * .12 * k; }
     else { face = Math.atan2(q.tx - p.x, q.tz - p.z); p.y = Y + hop(3, .1); if (Math.random() < dt * .25) burst(V(p.x, p.y + 1.6, p.z), 2, 1.5); }
@@ -79,7 +80,7 @@
   const path = u => { const rz = I.rows() * 9.4 + 8.5, a = Math.PI * (.5 + .5 * Math.sin(u)) * 1.04 - .06; return [Math.cos(a) * 22.6, 12 + Math.sin(a) * (rz - 4.5)]; };
   const ends = () => 11.5 + (I.rows() - 1) * 9.4 + 12; // 수확하는 바당 바로 앞 먼바다
   const front = (u, l) => [Math.sin(u) * (17 + l), ends() + l * 4.2 + Math.cos(u * 2) * 1.6];
-  const back = (u, l) => { const a = Math.PI + Math.sin(u + l * 1.3) * 1.3, R = 64 + l * 4; return [Math.sin(a) * (R - 3), -36 + Math.cos(a) * R + Math.sin(u * 2.3 + l) * 1.5]; }; // 섬 뒤쪽 바다: 뒤쪽 바당들 바깥을 크게 돌며 오갑니다
+  const back = (u, l) => { const a = Math.PI + Math.sin(u + l * 1.3) * 1.3, R = 64 + l * 4; return [30 + Math.sin(a) * (R + 31), -36 + Math.cos(a) * R + Math.sin(u * 2.3 + l) * 1.5]; }; // 섬 뒤쪽(남쪽) 바다: 길쭉한 섬과 뒤쪽 바당들 바깥을 크게 돌며 오갑니다
   const mid = [[-12.4, 11.5], [12.4, 11.5]]; // 아직 열지 않은 다음 바당 자리
   const next = (u, l) => [mid[l][0] + Math.cos(u) * 4.6, mid[l][1] + Math.sin(u) * 3.1];
   // 바당 사이를 누비는 길: 줄마다 다른 8자 모양으로 바당 밭 안팎을 두루 돌아다닙니다
@@ -87,11 +88,11 @@
   const roam = (u, l) => { const d = I.rows() * 9.4 + 5, a = u + l * 2.1; return [Math.sin(a * 1.31 + l) * (15 + l * 2.5), 9.5 + (.5 - .5 * Math.cos(a * .83)) * d]; };
   I.init = (sc, b) => {
     scene = sc; burst = b; road = { pts: N.road.pts, olle: N.olle }; n0 = road.pts.length;
-    for (const s of I.spots) { const m = put(s.k === 'iho' ? 'iho' : 'spot_' + s.k, s.x, { yongduam: 0, hyeopjae: 0, jusang: 0, jungmun: 0, iho: 0 }[s.k] === undefined ? Y : 0, s.z, { nokcha: 0, pokpo: Math.PI, sanbang: .4, jusang: Math.PI, jungmun: Math.PI, manjang: -2, ojang: -Math.PI / 2, iho: Math.PI / 2 }[s.k] || 0); m.userData.pick = { t: 'spot', k: s.k }; s.m = m; }
-    put('biyang', 44, 0, -35); ['guest_1', 'guest_4'].forEach((k, i) => put(k, -20.2, Y, -32.6 + i * 3, -1.57, .92)); [['guest_0', 33.4, .5, -27], ['guest_3', 32.6, .5, -26.6, .7]].forEach(q => put(q[0], q[1], q[2], q[3], 2, q[4] || .92)); put('guest_1', 9, Y, -72, Math.PI, .92);
-    for (const f of D.festivals) { const m = f.m && put(f.m, f.x, f.h || (Math.abs(f.x) > 27 || f.z < -68 ? .2 : Y), f.z, facing(f), .72); const sg = f.m && !(f.k === 'beotkkot' || f.k === 'tamna') && put('fair_sign', f.x, m.position.y, f.z, m.rotation.y, 1.2); if (m) m.userData.pick = { t: 'fair', k: f.k }; if (sg) sg.userData.pick = { t: 'fair', k: 'ipchun' === f.k ? 'ipchun' : f.k };
+    for (const s of I.spots) { const m = put(s.k === 'iho' ? 'iho' : 'spot_' + s.k, s.x, { yongduam: 0, hyeopjae: 0, jusang: 0, jungmun: 0, iho: 0 }[s.k] === undefined ? Y : 0, s.z, { nokcha: 0, pokpo: Math.PI, sanbang: .4, jusang: Math.PI, jungmun: Math.PI, manjang: -.6, ojang: -Math.PI / 2, iho: .5, hyeopjae: HR }[s.k] || 0); m.userData.pick = { t: 'spot', k: s.k }; s.m = m; }
+    put('biyang', D.isle.biyang[0], 0, D.isle.biyang[1]); ['guest_1', 'guest_4'].forEach((k, i) => put(k, 53.2, Y, -16.1 + i * 3, -1.57, .92)); [['guest_0', 100.6, .5, -28.4], ['guest_3', 99.7, .5, -28.7, .7]].forEach(q => put(q[0], q[1], q[2], q[3], 2 + HR, q[4] || .92)); put('guest_1', 59.2, Y, -64.2, Math.PI, .92);
+    for (const f of D.festivals) { const m = f.m && put(f.m, f.x, f.h || (WORLD.grass(f.x, f.z) ? Y : .2), f.z, facing(f), .72); const sg = f.m && !(f.k === 'beotkkot' || f.k === 'tamna') && put('fair_sign', f.x, m.position.y, f.z, m.rotation.y, 1.2); if (m) m.userData.pick = { t: 'fair', k: f.k }; if (sg) sg.userData.pick = { t: 'fair', k: 'ipchun' === f.k ? 'ipchun' : f.k };
       const fans = m ? [0, 2, 4].map((v, i) => { const a = m.rotation.y + (i - 1) * .7; return put('guest_' + v, f.x + Math.sin(a) * 3.1, f.h ? f.h - 1.3 : m.position.y, f.z + Math.cos(a) * 3.1, a + Math.PI, .9); }) : []; fairs.push({ f, m, sg, fans, y: m && m.position.y }); }
-    balls = put('beachball', 31, .8, -27.6);
+    balls = put('beachball', 99.2, .8, -30.5);
     // 돌고래 떼, 바다거북, 가오리, 물고기 떼, 개복치
     const add = (k, n, sp, f, gap, u0, lane, at, luck) => { for (let i = 0; i < n; i++) sea.push({ k, i, sp, f, gap, u0, lane: lane || 0, at: (at || 0) + i / n * (D.charm.crowd - (at || 0)), luck, cr: luck ? D.charm.crowd + (k === 'calf' ? .06 : [0, i * .03, 0, 0, .04, .1 + i * .04, .08 + i * .08, .02 + i * .1, .05, .06 + i * .05, .1, .02 + i * .06, .04][luck]) : 0 }); }; // cr: 행운의 손님도 바다 건강이 이만큼이면 늘 머뭅니다 // at: 바다 건강이 이만큼 오르면 첫 마리가 오고, 뒤이어 한 마리씩 늘어납니다
     // 종류, 마릿수, 속도, 길, 간격, 시작 위치, 줄 (마릿수는 여기서 조절)
@@ -196,7 +197,7 @@ const edge = seed => { const sh = outline(new T.Shape(), seed, 1.13); sh.holes.p
   let charm = 0, charmT = 30, met = 0; I.herd = () => { const o = {}; for (const c of sea) if (c.luck && c.here > .5) o[c.k] = (o[c.k] || 0) + 1; return o; }; // 지금 와 있는 돌고래와 거북이 수
   const stepCharm = dt => { if ((window.TOWN && TOWN.home) || S.state.oil) { charm = 0; return; } if ((charmT -= dt) > 0) return; if (charm) { charm = 0; charmT = D.charm.every; } else if (S.state.guide >= 99 && S.state.h >= D.charm.from && Math.random() < D.charm.chance * D.luck(S.people()).chance) I.charm(Math.random() < .5 ? 'turtle' : 'dolphin'); else charmT = D.charm.every; };
   I.charm = k => { charm = k === 'turtle' ? Math.random() < .5 ? 2 : 4 : S.state.h >= D.charm.pod && Math.random() < D.charm.podChance ? 1 : 3; met = 0; charmT = D.charm.stay; };
-  I.flee = (m, c) => { const f = 1 - c.here; if (f < .002) return 1; const p = m.position, dx = p.x * .5, dz = 14, l = Math.hypot(dx, dz), k = ease(f) * 46, s = c.go ? -1 : 1; p.x += dx / l * k; p.z += dz / l * k; if (f > .03) m.rotation.y = Math.atan2(dx * s, dz * s); p.y -= 2.4 * ease(Math.max(0, f - .6) / .4); return Math.max(.001, Math.min(1, (1 - f) * 4)); };
+  I.flee = (m, c) => { const f = 1 - c.here; if (f < .002) return 1; const p = m.position, dx = p.x - 38, dz = p.z + 36, l = Math.hypot(dx, dz) || 1, k = ease(f) * 46, s = c.go ? -1 : 1; /* 먼바다는 섬 한가운데에서 멀어지는 쪽: 어느 바다에 있든 섬을 가로지르지 않고 바깥에서 오갑니다 */ p.x += dx / l * k; p.z += dz / l * k; if (f > .03) m.rotation.y = Math.atan2(dx * s, dz * s); p.y -= 2.4 * ease(Math.max(0, f - .6) / .4); return Math.max(.001, Math.min(1, (1 - f) * 4)); };
   I.eaterAt = () => eater ? eater.L.map(m => [m.position.x, m.position.z, m.position.y]) : []; // 먹으러 온 바다 친구가 지금 있는 곳(점검용)
   const stepEat = (dt, t) => {
     const e = window.TOWN && TOWN.home ? null : S.state.eat; if (!e) { if (eater) { eater.L.forEach(m => scene.remove(m)); eater = null; } return; }
